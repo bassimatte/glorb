@@ -1,5 +1,7 @@
 """Offline Chromium integration test. Run python tests/check_engine.py."""
 import shutil
+import io
+import zipfile
 import threading
 import wave
 from functools import partial
@@ -60,7 +62,21 @@ def check():
           if (!first.every((x,i) => x === again[i]) || first.every((x,i) => x === other[i]))
             throw Error('seed mismatch');
           const fallback = () => 'server';
-          for (const change of [{preset:'retro'}, {playback:'arp'}, {playback:'groove'}])
+          for (const preset of ['retro','haptic','ui-pack','bell','bass','pinball','modem']) {
+            for (const quality of ['standard','high','studio','float']) {
+              const {buffer,zip} = await local({preset,quality});
+              const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+              if (!left.every(Number.isFinite) || !right.every(Number.isFinite) ||
+                  !left.some((x,i) => Math.abs(x-right[i]) > .05) ||
+                  !left.some(x => Math.abs(x) > .3) ||
+                  (preset === 'ui-pack' ? !zip : Math.abs(buffer.duration-2) > .001))
+                throw Error('bad render ' + preset + quality);
+            }
+            const preview = await local({preset,preview:true});
+            if (preview.blob || preview.zip || Math.abs(preview.buffer.duration-2) > .001)
+              throw Error('bad preview ' + preset);
+          }
+          for (const change of [{preset:'nature'}, {playback:'arp'}, {playback:'groove'}])
             if (await glorbEngine.request({...body,...change}, null, ctx, fallback) !== 'server')
               throw Error('wrong engine');
           const controller = new AbortController();
@@ -69,6 +85,19 @@ def check():
           if (await pending.catch(error => error.name) !== 'AbortError') throw Error('cancel');
           await ctx.close();
         }""")
+        page.click("[data-mode=ui-pack]")
+        page.click("#btn-generate")
+        with page.expect_download() as download:
+            page.click("#btn-download")
+        with zipfile.ZipFile(download.value.path()) as archive:
+            assert archive.testzip() is None
+            assert set(archive.namelist()) == {name + ".wav" for name in
+                ("hover", "click", "confirm", "error", "success", "notification", "whoosh")}
+            for name in archive.namelist():
+                with wave.open(io.BytesIO(archive.read(name))) as clip:
+                    assert (clip.getframerate(), clip.getsampwidth(), clip.getnchannels()) == (44100,3,2)
+                    assert clip.getnframes() > 0
+        assert not requests, requests
         browser.close()
         server.shutdown()
 

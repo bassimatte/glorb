@@ -214,17 +214,19 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 
 ### Browser synthesis (development)
 
-Both web players route **Glorb + Continuous** to a Web Worker for previews
-and full renders. Serve `docs/` over HTTP (e.g. `python -m http.server 8080
+Both web players use a Web Worker for Continuous previews and full renders of
+**Glorb, Retro, Haptic, UI Pack, Bell, Bass, Pinball and Modem**.
+Serve `docs/` over HTTP (e.g. `python -m http.server 8080
 --directory docs`) or run Flask. The static player can generate, loop,
-visualize and save this preset with the audio API offline. The other presets,
-Arp, Groove and ZIP exports still need Python. Worker or decoding failures
+visualize and save these presets with the audio API offline. The UI Pack ZIP
+contains the same seven sounds as the full take, with individual WAVs in the
+selected format. The other presets, Arp and Groove still need Python. Worker or decoding failures
 fall back to the API. Cancelling a preview terminates its worker.
 
 `docs/engine/router.js` selects the engine. `worker.js` synthesizes a full
 take in memory using seeded oscillators, envelopes, echo, stereo delay,
 limiting and normalization. It encodes 16/24-bit PCM with triangular dither
-or 32-bit float. This is a new interpretation of the Python preset, with
+or 32-bit float. These are new interpretations of the Python presets, with
 different filtering and spatial effects. Long renders use device memory.
 Pass an integer `seed` in the worker request for repeatable test output.
 The UI chooses a fresh seed for every take. Run `python tests/check_engine.py`

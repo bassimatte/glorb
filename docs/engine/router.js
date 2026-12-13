@@ -29,17 +29,17 @@
   window.glorbEngine = {
     supports(body) {
       return typeof Worker === 'function' &&
-        (body.preset ?? body.mode) === 'glorb' &&
+        ['glorb','retro','haptic','ui-pack','bell','bass','pinball','modem'].includes(body.preset ?? body.mode) &&
         (body.playback ?? 'continuous') === 'continuous';
     },
     async request(body, signal, context, fallback) {
       if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
       if (this.supports(body)) {
         try {
-          const bytes = await render(body, signal);
+          const {bytes, archive} = await render(body, signal);
           const blob = body.preview ? null : new Blob([bytes], {type: 'audio/wav'});
           const buffer = await context.decodeAudioData(bytes);
-          return {buffer, blob};
+          return {buffer, blob, zip: archive && new Blob([archive], {type:'application/zip'})};
         } catch (error) {
           if (signal?.aborted || error.name === 'AbortError') throw error;
           console.warn('Browser audio unavailable, using Python.', error);

@@ -2295,12 +2295,12 @@ python main.py --list                 # list playback modes and presets</pre>
     const body = renderSettings();
     const settings = JSON.stringify(body);
     try {
-      const {buffer: buf, blob} = await requestAudio(body);
+      const {buffer: buf, blob, zip} = await requestAudio(body);
       if (settings !== JSON.stringify(renderSettings())) {
         setStatus('settings changed — Generate to update');
         return;
       }
-      generated = {buffer: buf, blob, settings};
+      generated = {buffer: buf, blob, zip, settings};
       audioBuffer = buf;
       previewKey = null;
       trackUsage('generation_completed', {
@@ -2356,9 +2356,13 @@ python main.py --list                 # list playback modes and presets</pre>
     if (selectedMode === 'ui-pack') {
       setStatus('building zip…', 'active'); btnDl.disabled = true;
       try {
-        const res = await fetch(`/ui-pack-zip?quality=${selectedQ}`);
-        if (!res.ok) throw new Error(`server error ${res.status}`);
-        triggerDownload(URL.createObjectURL(await res.blob()), `glorb_ui_pack_${Date.now()}.zip`);
+        let archive = generated.zip;
+        if (!archive) {
+          const res = await fetch(`/ui-pack-zip?quality=${selectedQ}`);
+          if (!res.ok) throw new Error(`server error ${res.status}`);
+          archive = await res.blob();
+        }
+        triggerDownload(URL.createObjectURL(archive), `glorb_ui_pack_${Date.now()}.zip`);
         trackUsage('download_completed', {
           playback: analyticsPlayback(), preset: analyticsPreset(), format: 'zip',
         });

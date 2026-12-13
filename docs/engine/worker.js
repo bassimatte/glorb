@@ -120,12 +120,27 @@ function encodeWav(samples, rate, bits, random) {
   return bytes;
 }
 
+importScripts('presets.js');
+
 self.onmessage = ({data: body}) => {
   const [rate, bits] = formats[body.preview ? 'preview' : body.quality];
   const seconds = body.preview ? 2 : Math.max(1, Math.min(300, body.duration));
   const random = randomSource(body.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
-  const samples = synthesize(body, rate, Math.round(seconds * rate), random);
-  master(samples, rate);
+  const preset = body.preset ?? body.mode;
+  const frames = Math.round(seconds * rate);
+  let samples, clips, archive;
+  if (preset === 'glorb') {
+    samples = synthesize(body, rate, frames, random);
+    master(samples, rate);
+  } else {
+    ({samples, clips} = renderSequence(preset, body, rate, frames, random));
+  }
+  if (clips && !body.preview) {
+    importScripts('zip.js');
+    const files = {};
+    for (const [name, clip] of Object.entries(clips)) files[name] = encodeWav(clip, rate, bits, random);
+    archive = packWavs(files);
+  }
   const bytes = encodeWav(samples, rate, bits, random);
-  self.postMessage(bytes, [bytes]);
+  self.postMessage({bytes, archive}, archive ? [bytes, archive] : [bytes]);
 };

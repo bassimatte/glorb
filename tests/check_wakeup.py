@@ -50,7 +50,7 @@ async def check():
         assert calls == [], calls
 
         # Generate supersedes a pending preview during the same cold start.
-        await page.click("[data-mode=retro]")
+        await page.click("[data-mode=nature]")
         await asyncio.wait_for(ping_started.wait(), 3)
         await page.click("#btn-generate")
         await page.wait_for_selector("#wakeup-overlay.visible")
