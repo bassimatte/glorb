@@ -94,6 +94,19 @@ def _knob(val, lo, hi):
     return lo + (hi - lo) * (val / 100.0)
 
 
+_BLOCK_FRAMES = 65536
+
+
+def audio_blocks(audio):
+    """Yield views of at most 65,536 frames for sample-wise operations."""
+    for offset in range(0, len(audio), _BLOCK_FRAMES):
+        yield audio[offset:offset + _BLOCK_FRAMES]
+
+
+def audio_peak(audio):
+    return max((np.max(np.abs(block)) for block in audio_blocks(audio)), default=0.0)
+
+
 def _apply_knob_brightness(audio):
     """Low-shelf cut (dark) or high-shelf boost (bright) based on KNOB_BRIGHTNESS."""
     if abs(KNOB_BRIGHTNESS - 50) < 3:
@@ -106,16 +119,21 @@ def _apply_knob_brightness(audio):
         cutoff = max(200, _knob(KNOB_BRIGHTNESS, 600, nyq * 0.98))
         sos = butter(2, cutoff / nyq, btype='low', output='sos')
         if stereo:
-            return np.stack([sosfilt(sos, audio[:, 0]),
-                             sosfilt(sos, audio[:, 1])], axis=1).astype(np.float32)
+            result = np.empty_like(audio, dtype=np.float32)
+            for channel in range(audio.shape[1]):
+                result[:, channel] = sosfilt(sos, audio[:, channel])
+            return result
         return sosfilt(sos, audio).astype(np.float32)
     else:
         # High-shelf add: brightness=50 → 0 boost, brightness=100 → +55 % high content
         boost = _knob(KNOB_BRIGHTNESS, 0.0, 0.55)
         sos = butter(2, min(3000 / nyq, 0.99), btype='high', output='sos')
         if stereo:
-            return np.stack([audio[:, 0] + boost * sosfilt(sos, audio[:, 0]),
-                             audio[:, 1] + boost * sosfilt(sos, audio[:, 1])], axis=1).astype(np.float32)
+            result = np.empty_like(audio, dtype=np.float32)
+            for channel in range(audio.shape[1]):
+                signal = audio[:, channel]
+                result[:, channel] = signal + boost * sosfilt(sos, signal)
+            return result
         return (audio + boost * sosfilt(sos, audio)).astype(np.float32)
 
 
@@ -129,8 +147,13 @@ def _apply_knob_chaos(audio, mode='glorb'):
     if KNOB_CHAOS < 5:
         return audio
     drive = _knob(KNOB_CHAOS, 1.0, 4.0)
-    audio = soft_saturate(audio, drive)
-    if KNOB_CHAOS > 55 and mode not in _NOISE_MODES:
+    # Keep full precision until after pitch interpolation, if enabled.
+    wobble = KNOB_CHAOS > 55 and mode not in _NOISE_MODES
+    saturated = np.empty_like(audio, dtype=np.float64 if wobble else np.float32)
+    for dst, src in zip(audio_blocks(saturated), audio_blocks(audio)):
+        dst[:] = soft_saturate(src, drive)
+    audio = saturated
+    if wobble:
         depth = _knob(KNOB_CHAOS, 0.0, 0.007)
         rate  = _knob(KNOB_CHAOS, 0.2, 2.5)
         if audio.ndim == 2:
@@ -139,7 +162,7 @@ def _apply_knob_chaos(audio, mode='glorb'):
             audio = np.stack([L, R], axis=1)
         else:
             audio = pitch_wobble(audio, rate_hz=rate, depth=depth)
-    return audio.astype(np.float32)
+    return audio.astype(np.float32, copy=False)
 
 
 # ---------------------------------------------------------------------------
@@ -1153,18 +1176,27 @@ def lookahead_limiter(audio, threshold=0.98, lookahead_ms=5.0, release_ms=50.0):
     """
     stereo = audio.ndim == 2
     x = audio if audio.dtype == np.float32 else audio.astype(np.float32)
-    envelope = (np.max(np.abs(x), axis=1) if stereo else np.abs(x)).astype(np.float32)
+    envelope = np.empty(len(x), dtype=np.float32)
+    for dst, src in zip(audio_blocks(envelope), audio_blocks(x)):
+        dst[:] = np.max(np.abs(src), axis=1) if stereo else np.abs(src)
 
     la  = max(1, int(lookahead_ms * SAMPLE_RATE / 1000))
     rel = max(1, int(release_ms   * SAMPLE_RATE / 1000))
 
-    # Rolling peak over future `la` samples (lookahead window)
-    peak_env = maximum_filter1d(envelope, size=la, origin=-(la // 2))
-    del envelope
-
-    # Gain ceiling: reduce instantly when peak exceeds threshold
-    gain = np.where(peak_env > threshold, threshold / (peak_env + 1e-12), 1.0).astype(np.float32)
-    del peak_env
+    # Each window reads only future samples, so overwrite completed frames.
+    # Include the next la-1 frames and keep the final tail together for
+    # SciPy's reflected right boundary, even when the tail is shorter than la.
+    gain = envelope
+    for start in range(0, len(gain), _BLOCK_FRAMES):
+        end = start + _BLOCK_FRAMES
+        if end + la >= len(gain):
+            end = len(gain)
+        block = gain[start:end]
+        block[:] = maximum_filter1d(gain[start:end + la - 1], size=la,
+                                    origin=-(la // 2))[:len(block)]
+        block[:] = np.where(block > threshold, threshold / (block + 1e-12), 1.0)
+        if end == len(gain):
+            break
 
     # Release: gain recovers at most 1/rel per sample (smooth upward ramp)
     release_step = 1.0 / rel
@@ -1173,7 +1205,7 @@ def lookahead_limiter(audio, threshold=0.98, lookahead_ms=5.0, release_ms=50.0):
         if gain[i] > ceiling:
             gain[i] = ceiling
 
-    return (x * (gain[:, None] if stereo else gain)).astype(np.float32)
+    return x * (gain[:, None] if stereo else gain)
 
 
 def _finalise(audio, target_duration, mode='glorb'):
@@ -1186,10 +1218,11 @@ def _finalise(audio, target_duration, mode='glorb'):
     audio = _apply_knob_brightness(audio)
     audio = _apply_knob_chaos(audio, mode=mode)
     audio = lookahead_limiter(audio)
-    peak = np.max(np.abs(audio))
+    peak = audio_peak(audio)
     if peak > 0:
-        audio = audio / peak * 0.9886
-    return audio.astype(np.float32)
+        audio /= peak
+        audio *= 0.9886
+    return audio
 
 
 # =============================================================================

@@ -95,7 +95,11 @@ Three real-time knobs shape every mode:
 | **☀ Brightness** | Low = dark/muffled, High = bright/sharp |
 | **🌀 Chaos** | Low = clean/ordered, High = saturated/glitchy |
 
-Moving a knob auto-generates a 3s preview after 600ms.
+Moving a knob triggers a preview after 900 ms of inactivity. Selecting a preset
+also previews it, crossfading if audio is playing. Previews are two-second
+stereo WAVs (22.05 kHz, 16-bit). Duration and quality changes alone do not
+render audio. Press **Generate** to create a new full-quality take, then
+**Save** to download it. Automatic previews cannot be saved as full renders.
 
 ---
 
@@ -201,7 +205,45 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 
 - **Frontend** (GitHub Pages): `docs/index.html` — served statically
 - **Backend** (Railway): Flask + gunicorn via Docker — `https://glorb-production.up.railway.app/`
-- Set `GLORB_MAX_DURATION=120` on the Railway service to match the online UI limit.
+- The hosted duration limit defaults to 120 seconds when `RAILWAY_PROJECT_ID`
+  is present and 300 seconds locally. `GLORB_MAX_DURATION` overrides either
+  default. The Flask slider follows the backend limit. GitHub Pages allows 120 seconds.
+- Deploy the backend before publishing the new frontend. A JSON boolean
+  `preview: true` on `POST /generate` overrides duration and quality. The
+  engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
+
+### On-demand startup
+
+`railway.json` configures one replica, Serverless sleep and restart on failure.
+Use the GitHub Pages URL for the public UI. Opening the Flask URL directly
+necessarily wakes the backend to serve HTML. Avoid external keep-alive checks.
+
+Pages contacts Railway only for audio. After five minutes without a successful
+request, the next audio action checks readiness again. This client-side interval
+does not control Railway's sleep timer. The wakeup indicator appears after 1.2 s.
+Only readiness GETs retry (three attempts maximum, ten seconds each, with
+one- and two-second backoffs). Failed renders require an explicit retry.
+
+After deployment, verify the effective Serverless setting and idle periods in
+Railway. Compare first and repeat renders in the browser Network panel.
+The browser's `glorb-server-ready` performance measure records readiness latency
+including retries, excluding synthesis. Run `python tests/check_wakeup.py`
+with Playwright and Chromium for the offline browser regression check.
+
+### Backend memory controls
+
+| Environment variable | Default | Effect |
+|---|---|---|
+| `GLORB_MEMORY_TRIM` | `true` | Collect garbage and return unused heap pages after closing long audio responses on Linux with glibc. |
+| `GLORB_TRIM_MIN_DURATION` | `10` | Minimum rendered seconds for cleanup. |
+| `GLORB_METRICS` | `false` | Log one JSON record per completed audio response with preset, playback, quality, duration, render time, bytes and worker RSS in KiB (null when unavailable). |
+| `GLORB_MAX_REQUESTS` | `0` | Docker worker recycling is disabled by default. Set to `250` if memory still grows over time. Recycling the single worker can delay the next request. |
+| `GLORB_MAX_REQUESTS_JITTER` | `25` | Maximum random extra requests before recycling when enabled. |
+
+Metrics classify ZIP downloads as exports and requests marked `preview: true` as previews.
+Older clients without this flag are counted as ordinary generations.
+Render time excludes network transfer. RSS is sampled before rendering and after response
+close, not at peak. Compare these readings with Railway's whole-service memory graph.
 
 ## Privacy and analytics
 

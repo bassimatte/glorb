@@ -1089,10 +1089,10 @@ python main.py --list                 # list playback modes and presets</pre>
   <button id="viz-close">✕ close</button>
 </div>
 
-<div id="wakeup-overlay">
+<div id="wakeup-overlay" role="status" aria-hidden="true">
   <div class="wu-icon">🎵</div>
   <div class="wu-title">WAKING SERVER</div>
-  <div class="wu-sub">Free tier — first request may take up to 30 s</div>
+  <div class="wu-sub">Starting the audio engine. This may take a few seconds.</div>
 </div>
 
 <script>
@@ -1400,7 +1400,7 @@ python main.py --list                 # list playback modes and presets</pre>
   let vizActive   = false;
   let bgStyle     = localStorage.getItem('glorb-bg') || 'particles';
   let pendingAudioBuffer = null;
-  let isCrossfading = false;
+  let fadingSource = null;
   let currentGainNode = null;
 
   // Mobile unlock: create + resume AudioContext inside a user gesture so iOS/Android allow playback
@@ -1512,8 +1512,8 @@ python main.py --list                 # list playback modes and presets</pre>
       knobChaosLbl.textContent = KNOB_LABELS(knobChaos);
     }
     if (p.has('d')) {
-      selectedDur = +p.get('d');
-      sliderDur.value = selectedDur;
+      sliderDur.value = +p.get('d');
+      selectedDur = +sliderDur.value;
       const m = Math.floor(selectedDur/60), s = selectedDur%60;
       durVal.textContent = m > 0 ? `${m}m${s > 0 ? s+'s' : ''}` : `${s}s`;
     }
@@ -1555,6 +1555,7 @@ python main.py --list                 # list playback modes and presets</pre>
       qualPills.forEach(x => x.classList.remove('active'));
       p.classList.add('active');
       selectedQ = p.dataset.q;
+      refreshDownload();
       pushHash();
     });
   });
@@ -1562,46 +1563,88 @@ python main.py --list                 # list playback modes and presets</pre>
   /* ══════════════════════════════════════════════════════════════════
      CORE AUDIO ENGINE
   ══════════════════════════════════════════════════════════════════ */
-  async function coreGenerate(duration, onProgress, onDone, onError, skipStop = false) {
-    if (!skipStop) stopPlayback();
+  function renderSettings(duration = +sliderDur.value) {
+    const body = { duration, quality: selectedQ, mode: selectedMode,
+                   energy: knobEnergy, brightness: knobBright, chaos: knobChaos };
+    if (selectedMode === 'nature' && selectedVariant !== 'random') body.variant = selectedVariant;
+    return body;
+  }
+
+  // Only check readiness on demand. Share a cold start when Generate
+  // supersedes a preview, but never retry a render or ZIP request.
+  let wakePromise = null;
+  let readyUntil = 0;
+
+  async function wakeServer() {
+    const overlay = document.getElementById('wakeup-overlay');
+    const timer = setTimeout(() => {
+      overlay.classList.add('visible');
+      overlay.setAttribute('aria-hidden', 'false');
+    }, 1200);
+    const started = performance.now();
     try {
-      const body = { duration, quality: selectedQ, mode: selectedMode,
-                     energy: knobEnergy, brightness: knobBright, chaos: knobChaos };
-      if (selectedMode === 'nature' && selectedVariant !== 'random') body.variant = selectedVariant;
-      onProgress?.('generating…');
-      const res = await fetch(GLORB_API_BASE + '/generate', {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body),
-      });
-      if (res.status === 503) throw new Error('server busy — please wait a moment and try again');
-      if (!res.ok) throw new Error(`server error ${res.status}`);
-      const arrayBuf = await res.arrayBuffer();
-      const wavBlob  = new Blob([arrayBuf], {type:'audio/wav'});
-      if (!audioCtx) audioCtx = new AudioContext();
-      audioBuffer = await audioCtx.decodeAudioData(arrayBuf.slice());
-      onDone?.(audioBuffer, wavBlob);
-    } catch(err) { onError?.(err.message); }
-  }
-
-  function corePlay(onStart, onStop) {
-    if (!audioBuffer) return;
-    if (isPlaying) { stopPlayback(); onStop?.(); return; }
-    const startedAt = startAudio();
-    onStart?.(startedAt);
-  }
-
-  async function coreDownload(wavBlob) {
-    if (selectedMode === 'ui-pack') {
-      const res  = await fetch(GLORB_API_BASE + `/ui-pack-zip?quality=${selectedQ}`);
-      const blob = await res.blob();
-      triggerDownload(URL.createObjectURL(blob), `glorb_ui_pack_${Date.now()}.zip`);
-      return;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const res = await fetch(GLORB_API_BASE + '/ping', {
+            cache: 'no-store', signal: controller.signal,
+          });
+          if (res.ok && (await res.text()).trim() === 'ok') {
+            readyUntil = Date.now() + 5 * 60 * 1000;
+            performance.measure('glorb-server-ready', { start: started });
+            return;
+          }
+          if (![408, 502, 503, 504].includes(res.status)) break;
+        } catch (error) {
+          if (error.name !== 'AbortError' && !(error instanceof TypeError)) throw error;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+      throw new Error('Audio server unavailable. Check your connection and try again.');
+    } finally {
+      clearTimeout(timer);
+      overlay.classList.remove('visible');
+      overlay.setAttribute('aria-hidden', 'true');
     }
-    if (!wavBlob) return;
-    triggerDownload(URL.createObjectURL(wavBlob), `glorb_${selectedMode}_${Date.now()}.wav`);
+  }
+
+  async function audioFetch(path, options = {}) {
+    if (Date.now() >= readyUntil) {
+      wakePromise ??= wakeServer().finally(() => { wakePromise = null; });
+      await wakePromise;
+    }
+    // A newer preview or Generate may have cancelled this caller while waiting.
+    if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+    try {
+      const response = await fetch(GLORB_API_BASE + path, options);
+      readyUntil = response.ok ? Date.now() + 5 * 60 * 1000 : 0;
+      return response;
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      readyUntil = 0;
+      throw new Error('Lost connection to the audio server. Try again.');
+    }
+  }
+
+  async function requestAudio(body, signal) {
+    const res = await audioFetch('/generate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body), signal,
+    });
+    if (res.status === 503) throw new Error('server busy — please wait a moment and try again');
+    if (!res.ok) throw new Error(`server error ${res.status}`);
+    const bytes = await res.arrayBuffer();
+    const blob = body.preview ? null : new Blob([bytes], {type:'audio/wav'});
+    const buffer = await audioCtx.decodeAudioData(bytes);
+    return { buffer, blob };
   }
 
   function triggerDownload(url, name) {
     const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
   function startAudio() {
@@ -1641,8 +1684,8 @@ python main.py --list                 # list playback modes and presets</pre>
 
   function stopPlayback() {
     clearTimeout(audioEngagementTimer);
-    clearTimeout(previewTimer);  // cancel any pending knob preview
-    previewGenId++;              // invalidate any in-flight preview generation
+    cancelPreview();
+    if (fadingSource) { fadingSource.stop(); fadingSource = null; }
     if (sourceNode) { try { sourceNode.stop(); } catch(_){} sourceNode = null; }
     if (currentGainNode) { try { currentGainNode.disconnect(); } catch(_){} currentGainNode = null; }
     if (animId)     { cancelAnimationFrame(animId);    animId    = null; }
@@ -1658,6 +1701,7 @@ python main.py --list                 # list playback modes and presets</pre>
       audioBuffer = nextBuffer;
       return;
     }
+    if (fadingSource) fadingSource.stop();
     const fadeDuration = 0.5;
     const now = audioCtx.currentTime;
     const oldGainNode = currentGainNode;
@@ -1678,16 +1722,17 @@ python main.py --list                 # list playback modes and presets</pre>
 
     newSource.start();
     const oldSource = sourceNode;
+    fadingSource = oldSource;
+    oldSource.onended = () => {
+      oldGainNode.disconnect();
+      if (fadingSource === oldSource) fadingSource = null;
+    };
+    oldSource.stop(now + fadeDuration);
     sourceNode = newSource;
     currentGainNode = newGainNode;
-
-    setTimeout(() => {
-      try { oldSource.stop(); } catch(_) {}
-      try { oldGainNode.disconnect(); } catch(_) {}
-      audioBuffer = nextBuffer;
-      isCrossfading = false;
-      modePills.forEach(p => p.classList.toggle('active', p.dataset.mode === selectedMode));
-    }, fadeDuration * 1000);
+    audioBuffer = nextBuffer;
+    cancelAnimationFrame(animId);
+    startProgressLoop(now);
   }
 
   function updateAllPlayButtons() {
@@ -1954,6 +1999,7 @@ python main.py --list                 # list playback modes and presets</pre>
 
   sliderDur.addEventListener('input', () => {
     selectedDur = +sliderDur.value;
+    refreshDownload();
     const m = Math.floor(selectedDur / 60), s = selectedDur % 60;
     durVal.textContent = m > 0 ? `${m}m${s > 0 ? s + 's' : ''}` : `${s}s`;
     pushHash();
@@ -1969,30 +2015,68 @@ python main.py --list                 # list playback modes and presets</pre>
 
   const KNOB_LABELS = v => v < 20 ? 'Min' : v < 40 ? 'Low' : v < 60 ? 'Mid' : v < 80 ? 'High' : 'Max';
 
-  let previewTimer = null;
-  let previewGenId = 0;  // incremented on cancel; in-flight callbacks check this
+  let previewTimer, previewController, pendingKey, previewKey;
 
-  function schedulePreview() {
+  function canDownload() {
+    return generated && audioBuffer === generated.buffer &&
+      generated.settings === JSON.stringify(renderSettings());
+  }
+
+  function refreshDownload() {
+    const ready = canDownload();
+    btnDl.style.display = ready ? 'inline-block' : 'none';
+    if (!audioBuffer || btnGen.disabled) return;
+    if (ready) setStatus('ready — full clip');
+    else setStatus('settings changed — Generate to update');
+  }
+
+  function cancelPreview() {
     clearTimeout(previewTimer);
+    previewController?.abort();
+    previewController = pendingKey = null;
+    btnGen.classList.remove('previewing');
+  }
+
+  function schedulePreview(delay = 900) {
+    if (btnGen.disabled) return;
+    unlockAudio();
+    const body = {...renderSettings(2), quality: 'standard', preview: true};
+    const key = JSON.stringify(body);
+    if (key === pendingKey) return;
+    cancelPreview();
+    refreshDownload();
+    if (key === previewKey || canDownload()) {
+      btnPlay.style.display = btnViz.style.display = 'inline-block';
+      if (!isPlaying) startProgressLoop(startAudio());
+      updateAllPlayButtons();
+      setStatus(canDownload() ? 'ready — full clip' : 'preview · 2s — Generate for full clip');
+      return;
+    }
+    pendingKey = key;
     previewTimer = setTimeout(async () => {
-      if (btnGen.disabled) return;
-      const myId = ++previewGenId;
+      const controller = new AbortController();
+      previewController = controller;
       btnGen.classList.add('previewing');
-      setStatus('preview…', 'active');
-      await coreGenerate(3,
-        null,
-        (buf) => {
-          if (previewGenId !== myId) return; // stop was clicked — discard result
-          btnGen.classList.remove('previewing');
-          const startedAt = startAudio();
-          startProgressLoop(startedAt);
-          updateAllPlayButtons();
-          setStatus('preview — hit Generate for full clip', 'active');
-        },
-        (err) => { btnGen.classList.remove('previewing'); setStatus('error: ' + err, 'error'); },
-        true  // skipStop: keep main playback running while preview generates
-      );
-    }, 600);  // 600ms debounce
+      setStatus('loading preview…', 'active');
+      try {
+        const {buffer} = await requestAudio(body, controller.signal);
+        if (controller.signal.aborted) return;
+        previewKey = key;
+        if (isPlaying) crossfadeTo(buffer);
+        else {
+          audioBuffer = buffer;
+          startProgressLoop(startAudio());
+        }
+        btnPlay.style.display = btnViz.style.display = 'inline-block';
+        btnDl.style.display = 'none';
+        updateAllPlayButtons();
+        setStatus('preview · 2s — Generate for full clip', 'active');
+      } catch (error) {
+        if (!controller.signal.aborted) setStatus(error.message, 'error');
+      } finally {
+        if (previewController === controller) cancelPreview();
+      }
+    }, delay);
   }
 
   knobEnergyEl.addEventListener('input', () => {
@@ -2027,28 +2111,14 @@ python main.py --list                 # list playback modes and presets</pre>
       btnDl.textContent = selectedMode === 'ui-pack' ? '↓ ZIP' : '↓ Save';
       pushHash();
       
-      // If playing, queue seamless crossfade; else just generate
-      if (isPlaying && !isCrossfading) {
-        isCrossfading = true;
-        setStatus('generating next…', 'active');
-        coreGenerate(+sliderDur.value,
-          null,
-          (buf) => {
-            crossfadeTo(buf);
-            setStatus(`ready — crossfaded to ${selectedMode}`, 'active');
-          },
-          (err) => { isCrossfading = false; setStatus('error: ' + err, 'error'); },
-          true  // skipStop = true, don't stop playback
-        );
-      } else {
-        btnGen.click();
-      }
+      schedulePreview(100);
     });
   });
   natPills.forEach(p => {
     p.addEventListener('click', () => {
       natPills.forEach(x => x.classList.remove('active'));
       p.classList.add('active'); selectedVariant = p.dataset.variant;
+      schedulePreview(100);
       pushHash();
     });
   });
@@ -2126,7 +2196,7 @@ python main.py --list                 # list playback modes and presets</pre>
     }, 250);
   }
 
-  let glorb_wavBlob = null;
+  let generated = null;
   btnGen.addEventListener('click', async () => {
     unlockAudio(); // must happen synchronously inside the gesture for mobile
     stopPlayback(); btnGen.disabled = true;
@@ -2137,39 +2207,46 @@ python main.py --list                 # list playback modes and presets</pre>
       playback: analyticsPlayback(), preset: analyticsPreset(),
       duration: analyticsDuration(+sliderDur.value), quality: selectedQ,
     });
-    await coreGenerate(+sliderDur.value,
-      () => {},
-      (buf, blob) => {
-        trackUsage('generation_completed', {
-          playback: analyticsPlayback(), preset: analyticsPreset(),
-          duration: analyticsDuration(+sliderDur.value), quality: selectedQ,
-        });
-        addGenerationSupportUnits(buf.duration);
-        audioEngagementTracked = false;
-        glorb_wavBlob = blob;
-        drawWaveform(buf, 1);
-        btnPlay.style.display = btnViz.style.display = btnDl.style.display = 'inline-block';
-        setStatus(selectedMode === 'ui-pack'
-          ? `preview — ${buf.duration.toFixed(1)}s · 7 sounds · save = zip`
-          : `ready — ${buf.duration.toFixed(1)}s · ${buf.sampleRate/1000}kHz · stereo · looping`);
-        // Auto-play
-        const startedAt = startAudio();
-        trackUsage('audio_started', {
-          playback: analyticsPlayback(), preset: analyticsPreset(), source: 'autoplay',
-        });
-        scheduleAudioEngagement();
-        btnPlay.textContent = '■ Stop'; btnPlay.classList.add('playing');
-        startProgressLoop(startedAt);
-      },
-      msg => {
-        trackUsage('generation_failed', {
-          playback: analyticsPlayback(), reason: analyticsFailureReason(msg),
-        });
-        setStatus(msg, 'error');
+    const body = renderSettings();
+    const settings = JSON.stringify(body);
+    try {
+      const {buffer: buf, blob} = await requestAudio(body);
+      if (settings !== JSON.stringify(renderSettings())) {
+        setStatus('settings changed — Generate to update');
+        return;
       }
-    );
-    finishGenProgress();
-    btnGen.disabled = false;
+      generated = {buffer: buf, blob, settings};
+      audioBuffer = buf;
+      previewKey = null;
+      trackUsage('generation_completed', {
+        playback: analyticsPlayback(), preset: analyticsPreset(),
+        duration: analyticsDuration(+sliderDur.value), quality: selectedQ,
+      });
+      addGenerationSupportUnits(buf.duration);
+      audioEngagementTracked = false;
+      drawWaveform(buf, 1);
+      btnPlay.style.display = btnViz.style.display = btnDl.style.display = 'inline-block';
+      setStatus(selectedMode === 'ui-pack'
+        ? `preview — ${buf.duration.toFixed(1)}s · 7 sounds · save = zip`
+        : `ready — ${buf.duration.toFixed(1)}s · ${selectedQ} · stereo · looping`);
+      // Auto-play
+      const startedAt = startAudio();
+      trackUsage('audio_started', {
+        playback: analyticsPlayback(), preset: analyticsPreset(), source: 'autoplay',
+      });
+      scheduleAudioEngagement();
+      btnPlay.textContent = '■ Stop'; btnPlay.classList.add('playing');
+      startProgressLoop(startedAt);
+    } catch (error) {
+      const msg = error.message;
+      trackUsage('generation_failed', {
+        playback: analyticsPlayback(), reason: analyticsFailureReason(msg),
+      });
+      setStatus(msg, 'error');
+    } finally {
+      finishGenProgress();
+      btnGen.disabled = false;
+    }
   });
 
   btnPlay.addEventListener('click', () => {
@@ -2190,10 +2267,11 @@ python main.py --list                 # list playback modes and presets</pre>
   });
 
   btnDl.addEventListener('click', async () => {
+    if (!canDownload()) return;
     if (selectedMode === 'ui-pack') {
       setStatus('building zip…', 'active'); btnDl.disabled = true;
       try {
-        const res = await fetch(GLORB_API_BASE + `/ui-pack-zip?quality=${selectedQ}`);
+        const res = await audioFetch(`/ui-pack-zip?quality=${selectedQ}`);
         if (!res.ok) throw new Error(`server error ${res.status}`);
         triggerDownload(URL.createObjectURL(await res.blob()), `glorb_ui_pack_${Date.now()}.zip`);
         trackUsage('download_completed', {
@@ -2210,8 +2288,8 @@ python main.py --list                 # list playback modes and presets</pre>
       }
       btnDl.disabled = false; return;
     }
-    if (glorb_wavBlob) {
-      triggerDownload(URL.createObjectURL(glorb_wavBlob), `glorb_${selectedMode}_${Date.now()}.wav`);
+    if (generated.blob) {
+      triggerDownload(URL.createObjectURL(generated.blob), `glorb_${selectedMode}_${Date.now()}.wav`);
       trackUsage('download_completed', {
         playback: analyticsPlayback(), preset: analyticsPreset(), format: 'wav',
       });
@@ -2339,21 +2417,6 @@ python main.py --list                 # list playback modes and presets</pre>
     bgStyle = savedBg;
     // URL hash overrides localStorage — lets shared links fully restore state
     readHash();
-  })();
-  //  Server wakeup ping (online version only) 
-  (function pingServer() {
-    const overlay = document.getElementById('wakeup-overlay');
-    let wakeTimer = setTimeout(() => overlay.classList.add('visible'), 1200);
-    fetch(GLORB_API_BASE + '/ping', { method: 'GET' })
-      .then(() => { clearTimeout(wakeTimer); overlay.classList.remove('visible'); })
-      .catch(() => {
-        // Keep trying every 3s until server responds
-        const retry = setInterval(() => {
-          fetch(GLORB_API_BASE + '/ping')
-            .then(() => { clearInterval(retry); overlay.classList.remove('visible'); })
-            .catch(() => {});
-        }, 3000);
-      });
   })();
 
   // Fetch latest commit SHA from GitHub and populate the Code version link
