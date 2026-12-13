@@ -14,7 +14,7 @@ import os
 
 import numpy as np
 import soundfile as sf
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request, send_file, send_from_directory
 from flask_cors import CORS
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -115,6 +115,11 @@ def _wav_bytes(audio, sample_rate, subtype):
     sf.write(buf, audio, sample_rate, subtype=subtype, format="WAV")
     buf.seek(0)
     return buf
+
+
+@app.route("/engine/<filename>")
+def browser_engine(filename):
+    return send_from_directory("docs/engine", filename)
 
 
 @app.route("/ping")

@@ -1095,6 +1095,7 @@ python main.py --list                 # list playback modes and presets</pre>
   <div class="wu-sub">Starting the audio engine. This may take a few seconds.</div>
 </div>
 
+<script src="./engine/router.js"></script>
 <script>
   const GLORB_API_BASE = 'https://glorb-production.up.railway.app';
   // ── Privacy-safe product analytics ───────────────────────────────────────
@@ -1629,7 +1630,13 @@ python main.py --list                 # list playback modes and presets</pre>
     }
   }
 
-  async function requestAudio(body, signal) {
+  function requestAudio(body, signal) {
+    return window.glorbEngine
+      ? window.glorbEngine.request(body, signal, audioCtx, requestServerAudio)
+      : requestServerAudio(body, signal);
+  }
+
+  async function requestServerAudio(body, signal) {
     const res = await audioFetch('/generate', {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify(body), signal,

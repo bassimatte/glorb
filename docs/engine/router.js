@@ -1,0 +1,51 @@
+// Classic scripts work from both GitHub Pages subpaths and Flask.
+(() => {
+  const workerURL = new URL('worker.js', document.currentScript.src);
+
+  function render(settings, signal) {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(workerURL);
+      const timeout = setTimeout(() => finish(reject, new Error('Render timed out')), 60000);
+      function finish(callback, value) {
+        clearTimeout(timeout);
+        signal?.removeEventListener('abort', cancel);
+        worker.terminate();
+        callback(value);
+      }
+      function cancel() {
+        finish(reject, new DOMException('Cancelled', 'AbortError'));
+      }
+      signal?.addEventListener('abort', cancel, {once: true});
+      worker.onmessage = ({data}) => finish(resolve, data);
+      worker.onerror = event => {
+        event.preventDefault();
+        finish(reject, new Error('Browser audio worker failed'));
+      };
+      worker.onmessageerror = () => finish(reject, new Error('Invalid worker message'));
+      worker.postMessage(settings);
+    });
+  }
+
+  window.glorbEngine = {
+    supports(body) {
+      return typeof Worker === 'function' &&
+        (body.preset ?? body.mode) === 'glorb' &&
+        (body.playback ?? 'continuous') === 'continuous';
+    },
+    async request(body, signal, context, fallback) {
+      if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+      if (this.supports(body)) {
+        try {
+          const bytes = await render(body, signal);
+          const blob = body.preview ? null : new Blob([bytes], {type: 'audio/wav'});
+          const buffer = await context.decodeAudioData(bytes);
+          return {buffer, blob};
+        } catch (error) {
+          if (signal?.aborted || error.name === 'AbortError') throw error;
+          console.warn('Browser audio unavailable, using Python.', error);
+        }
+      }
+      return fallback(body, signal);
+    },
+  };
+})();

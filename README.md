@@ -212,13 +212,31 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
+### Browser synthesis (development)
+
+Both web players route **Glorb + Continuous** to a Web Worker for previews
+and full renders. Serve `docs/` over HTTP (e.g. `python -m http.server 8080
+--directory docs`) or run Flask. The static player can generate, loop,
+visualize and save this preset with the audio API offline. The other presets,
+Arp, Groove and ZIP exports still need Python. Worker or decoding failures
+fall back to the API. Cancelling a preview terminates its worker.
+
+`docs/engine/router.js` selects the engine. `worker.js` synthesizes a full
+take in memory using seeded oscillators, envelopes, echo, stereo delay,
+limiting and normalization. It encodes 16/24-bit PCM with triangular dither
+or 32-bit float. This is a new interpretation of the Python preset, with
+different filtering and spatial effects. Long renders use device memory.
+Pass an integer `seed` in the worker request for repeatable test output.
+The UI chooses a fresh seed for every take. Run `python tests/check_engine.py`
+with Playwright and Chromium to check offline generation and WAV formats.
+
 ### On-demand startup
 
 `railway.json` configures one replica, Serverless sleep and restart on failure.
 Use the GitHub Pages URL for the public UI. Opening the Flask URL directly
 necessarily wakes the backend to serve HTML. Avoid external keep-alive checks.
 
-Pages contacts Railway only for audio. After five minutes without a successful
+Pages contacts Railway only for server-rendered audio. After five minutes without a successful
 request, the next audio action checks readiness again. This client-side interval
 does not control Railway's sleep timer. The wakeup indicator appears after 1.2 s.
 Only readiness GETs retry (three attempts maximum, ten seconds each, with

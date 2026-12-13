@@ -1150,6 +1150,7 @@ python main.py --list                 # list playback modes and presets</pre>
   <button id="viz-close">✕ close</button>
 </div>
 
+<script src="/engine/router.js"></script>
 <script>
   // ── Privacy-safe product analytics ───────────────────────────────────────
   const GLORB_ANALYTICS_HOST = 'bassimatte.github.io';
@@ -1646,7 +1647,13 @@ python main.py --list                 # list playback modes and presets</pre>
     return body;
   }
 
-  async function requestAudio(body, signal) {
+  function requestAudio(body, signal) {
+    return window.glorbEngine
+      ? window.glorbEngine.request(body, signal, audioCtx, requestServerAudio)
+      : requestServerAudio(body, signal);
+  }
+
+  async function requestServerAudio(body, signal) {
     const res = await fetch('/generate', {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify(body), signal,
