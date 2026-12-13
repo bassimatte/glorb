@@ -214,16 +214,17 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 
 ### Browser synthesis (development)
 
-Both web players use a Web Worker for Continuous previews and full renders of
-**Glorb, Retro, Haptic, UI Pack, Bell, Bass, Pinball, Modem, Sci-Fi, Radio,
-Glitch, Foley, Clockwork, Glass, Gamelan, Creature, Cat, Birds, Insects,
-Electricity and Horror**.
-Serve `docs/` over HTTP (e.g. `python -m http.server 8080
---directory docs`) or run Flask. The static player can generate, loop,
-visualize and save these presets with the audio API offline. The UI Pack ZIP
-contains the same seven sounds as the full take, with individual WAVs in the
-selected format. The other presets, Arp and Groove still need Python. Worker or decoding failures
-fall back to the API. Cancelling a preview terminates its worker.
+Both web players render all 28 presets locally in Continuous, Arp and Groove.
+Serve `docs/` over HTTP with `python -m http.server 8080 --directory docs`
+or run Flask. The player still needs access to its static files. Previews and
+exports run in a Web Worker and fall back to Python if rendering or decoding
+fails. Cancelling a preview terminates its worker.
+
+Arp plays eighth notes at a random or selected tempo. Choose Synth to set
+scale, root and waveform. Other presets retrigger their own sounds. Groove
+uses five four-beat patterns with accents. Share links include playback
+settings and old `#m=arp` links select Synth with Arp. Continuous UI Pack
+exports seven individual WAVs in a ZIP. Sequenced UI Pack exports one WAV.
 
 `docs/engine/router.js` selects the engine. `worker.js` synthesizes a full
 take in memory using seeded oscillators, envelopes, echo, stereo delay,
@@ -233,8 +234,8 @@ different filtering and spatial effects. Long renders use device memory.
 Pass an integer `seed` in the worker request for repeatable test output.
 The UI chooses a fresh seed for every take. Run `python tests/check_engine.py`
 with Playwright and Chromium to check offline generation and WAV formats.
-Run `node tests/check_advanced.cjs` to exercise all 58 sound variants in
-`docs/engine/advanced.js` and `organic.js` at preview and export sample rates.
+Run `node tests/check_advanced.cjs` to check weighted voice selections at
+preview and export sample rates and verify sequencer timing.
 
 ### On-demand startup
 

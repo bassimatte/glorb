@@ -31,8 +31,9 @@
       return typeof Worker === 'function' &&
         ['glorb','retro','haptic','ui-pack','bell','bass','pinball','modem',
          'scifi','radio','glitch','foley','clockwork','glass','gamelan',
-         'creature','cat','birds','insects','electricity','horror'].includes(body.preset ?? body.mode) &&
-        (body.playback ?? 'continuous') === 'continuous';
+         'creature','cat','birds','insects','electricity','horror',
+         'nature','weather','underwater','granular','lofi','cave','synth'].includes(body.preset ?? body.mode) &&
+        ['continuous','arp','groove'].includes(body.playback ?? 'continuous');
     },
     async request(body, signal, context, fallback) {
       if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');

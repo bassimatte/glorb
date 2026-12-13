@@ -64,7 +64,8 @@ def check():
           const fallback = () => 'server';
           for (const preset of ['retro','haptic','ui-pack','bell','bass','pinball','modem',
                                 'scifi','radio','glitch','foley','clockwork','glass','gamelan',
-                                'creature','cat','birds','insects','electricity','horror']) {
+                                'creature','cat','birds','insects','electricity','horror',
+                                'nature','weather','underwater','granular','lofi','cave','synth']) {
             for (const quality of ['standard','high','studio','float']) {
               const {buffer,zip} = await local({preset,quality});
               const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
@@ -78,7 +79,18 @@ def check():
             if (preview.blob || preview.zip || Math.abs(preview.buffer.duration-2) > .001)
               throw Error('bad preview ' + preset);
           }
-          for (const change of [{preset:'nature'}, {playback:'arp'}, {playback:'groove'}])
+          const presets = [...document.querySelectorAll('[data-mode]')].map(p => p.dataset.mode);
+          if (new Set(presets).size !== 28) throw Error('missing presets ' + presets);
+          for (const preset of presets) {
+            for (const playback of ['arp','groove']) {
+              const {buffer,zip} = await local({preset,playback,duration:1,bpm:120});
+              if (zip || buffer.length !== 44100 || buffer.numberOfChannels !== 2 ||
+                  ![0,1].every(c => buffer.getChannelData(c).every(Number.isFinite) &&
+                    buffer.getChannelData(c).some(x => Math.abs(x) > .1)))
+                throw Error('bad sequence ' + preset + playback);
+            }
+          }
+          for (const change of [{preset:'unknown'}, {playback:'unknown'}])
             if (await glorbEngine.request({...body,...change}, null, ctx, fallback) !== 'server')
               throw Error('wrong engine');
           const controller = new AbortController();
@@ -99,6 +111,18 @@ def check():
                 with wave.open(io.BytesIO(archive.read(name))) as clip:
                     assert (clip.getframerate(), clip.getsampwidth(), clip.getnchannels()) == (44100,3,2)
                     assert clip.getnframes() > 0
+        assert not requests, requests
+        page.click("[data-playback=groove]")
+        page.click("#btn-generate")
+        with page.expect_download() as download:
+            page.click("#btn-download")
+        with wave.open(str(download.value.path())) as wav:
+            assert wav.getnframes() == 5 * 44100
+        page.click("[data-mode=synth]")
+        page.click("[data-playback=arp]")
+        page.click("[data-arp-scale=dorian]")
+        page.reload()
+        assert page.evaluate("renderSettings().arp_scale") == 'dorian'
         assert not requests, requests
         browser.close()
         server.shutdown()

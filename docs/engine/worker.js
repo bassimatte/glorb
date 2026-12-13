@@ -129,7 +129,7 @@ self.onmessage = ({data: body}) => {
   const preset = body.preset ?? body.mode;
   const frames = Math.round(seconds * rate);
   let samples, clips, archive;
-  if (preset === 'glorb') {
+  if (preset === 'glorb' && (!body.playback || body.playback === 'continuous')) {
     samples = synthesize(body, rate, frames, random);
     master(samples, rate);
   } else {
