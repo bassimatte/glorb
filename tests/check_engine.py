@@ -63,7 +63,8 @@ def check():
             throw Error('seed mismatch');
           const fallback = () => 'server';
           for (const preset of ['retro','haptic','ui-pack','bell','bass','pinball','modem',
-                                'scifi','radio','glitch','foley','clockwork','glass','gamelan']) {
+                                'scifi','radio','glitch','foley','clockwork','glass','gamelan',
+                                'creature','cat','birds','insects','electricity','horror']) {
             for (const quality of ['standard','high','studio','float']) {
               const {buffer,zip} = await local({preset,quality});
               const left = buffer.getChannelData(0), right = buffer.getChannelData(1);

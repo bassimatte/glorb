@@ -155,7 +155,8 @@ function renderSequence(preset, body, rate, frames, random) {
   function write([duration, sample], buffer, start) {
     const count = Math.round(duration * rate);
     const lead = random() < .5 ? 0 : 1;
-    const lag = Math.min(Math.floor(count/4), Math.round(rate * mix(.001,.012,random())));
+    const delay = preset === 'birds' ? mix(.0004,.003,random()) : mix(.001,.012,random());
+    const lag = Math.min(Math.floor(count/4), Math.round(rate * delay));
     const level = mix(.85,.98,random());
     const drive = preset === 'ui-pack' ? 0 : mix(1,4,chaos);
     let low = 0, peak = 0;
@@ -204,10 +205,12 @@ function renderSequence(preset, body, rate, frames, random) {
     bass:[.05,.3], pinball:[.03,.2], modem:[.03,.22],
     scifi:[.03,.3], radio:[.02,.25], glitch:[.01,.15], foley:[.08,.4],
     clockwork:[.025,.22], glass:[.08,.45], gamelan:[.1,.7],
+    creature:[.1,.55], cat:[.25,1.25], birds:[.12,.8],
+    insects:[.04,.4], electricity:[.04,.3], horror:[.1,1.5],
   }[preset];
   if (!Object.hasOwn(voices, preset)) {
-    importScripts('advanced.js');
-    Object.assign(voices, advancedVoices(rate, random));
+    importScripts('organic.js', 'advanced.js');
+    Object.assign(voices, advancedVoices(rate, random, tone));
   }
   let start = 0;
   while (start < frames) {

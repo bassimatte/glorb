@@ -1,5 +1,5 @@
 // Each voice returns [duration, sample(timeSeconds, fraction)] to renderSequence.
-function advancedVoices(rate, random) {
+function advancedVoices(rate, random, tone = .5) {
   const range = (a, b) => mix(a, b, random());
   const integer = (a, b) => Math.floor(range(a, b + 1));
   const pick = values => values[integer(0, values.length - 1)];
@@ -260,5 +260,6 @@ function advancedVoices(rate, random) {
     return echo([duration, resonator(modes, band(2000, 8000), .3)], .037, .4);
   }
 
-  return {scifi, radio, glitch, foley, clockwork, glass, gamelan};
+  return {scifi, radio, glitch, foley, clockwork, glass, gamelan,
+    ...organicVoices({rate, tone, range, integer, pick, sine, band, echo})};
 }
