@@ -215,7 +215,8 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 ### Browser synthesis (development)
 
 Both web players use a Web Worker for Continuous previews and full renders of
-**Glorb, Retro, Haptic, UI Pack, Bell, Bass, Pinball and Modem**.
+**Glorb, Retro, Haptic, UI Pack, Bell, Bass, Pinball, Modem, Sci-Fi, Radio,
+Glitch, Foley, Clockwork, Glass and Gamelan**.
 Serve `docs/` over HTTP (e.g. `python -m http.server 8080
 --directory docs`) or run Flask. The static player can generate, loop,
 visualize and save these presets with the audio API offline. The UI Pack ZIP
@@ -231,6 +232,8 @@ different filtering and spatial effects. Long renders use device memory.
 Pass an integer `seed` in the worker request for repeatable test output.
 The UI chooses a fresh seed for every take. Run `python tests/check_engine.py`
 with Playwright and Chromium to check offline generation and WAV formats.
+Run `node tests/check_advanced.cjs` to exercise all 30 sound variants in
+`docs/engine/advanced.js` at preview and export sample rates.
 
 ### On-demand startup
 

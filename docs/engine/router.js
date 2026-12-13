@@ -29,7 +29,8 @@
   window.glorbEngine = {
     supports(body) {
       return typeof Worker === 'function' &&
-        ['glorb','retro','haptic','ui-pack','bell','bass','pinball','modem'].includes(body.preset ?? body.mode) &&
+        ['glorb','retro','haptic','ui-pack','bell','bass','pinball','modem',
+         'scifi','radio','glitch','foley','clockwork','glass','gamelan'].includes(body.preset ?? body.mode) &&
         (body.playback ?? 'continuous') === 'continuous';
     },
     async request(body, signal, context, fallback) {

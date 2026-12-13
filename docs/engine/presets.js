@@ -202,7 +202,13 @@ function renderSequence(preset, body, rate, frames, random) {
   const [min, max] = {
     retro:[.04,.25], haptic:[.01,.15], bell:[.15,.8],
     bass:[.05,.3], pinball:[.03,.2], modem:[.03,.22],
+    scifi:[.03,.3], radio:[.02,.25], glitch:[.01,.15], foley:[.08,.4],
+    clockwork:[.025,.22], glass:[.08,.45], gamelan:[.1,.7],
   }[preset];
+  if (!Object.hasOwn(voices, preset)) {
+    importScripts('advanced.js');
+    Object.assign(voices, advancedVoices(rate, random));
+  }
   let start = 0;
   while (start < frames) {
     start += write(voices[preset](), out, start);

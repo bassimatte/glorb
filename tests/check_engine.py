@@ -62,7 +62,8 @@ def check():
           if (!first.every((x,i) => x === again[i]) || first.every((x,i) => x === other[i]))
             throw Error('seed mismatch');
           const fallback = () => 'server';
-          for (const preset of ['retro','haptic','ui-pack','bell','bass','pinball','modem']) {
+          for (const preset of ['retro','haptic','ui-pack','bell','bass','pinball','modem',
+                                'scifi','radio','glitch','foley','clockwork','glass','gamelan']) {
             for (const quality of ['standard','high','studio','float']) {
               const {buffer,zip} = await local({preset,quality});
               const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
