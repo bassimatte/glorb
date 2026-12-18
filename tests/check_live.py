@@ -1,4 +1,5 @@
 """Run python tests/check_live.py or supply a local Flask URL as argv[1]."""
+import os
 import shutil
 import sys
 import threading
@@ -13,15 +14,21 @@ from playwright.sync_api import sync_playwright
 
 def check(url):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        page = browser.new_page(viewport={"width":375,"height":812})
-        page.set_default_timeout(12000)
+        webkit = os.getenv('GLORB_BROWSER') == 'webkit'
+        if webkit:
+            browser = pw.webkit.launch(executable_path=pw.webkit.executable_path)
+            page = browser.new_page(**pw.devices['iPhone 13'])
+        else:
+            browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+            page = browser.new_page(**pw.devices['Pixel 5'])
+        print(browser.browser_type.name, browser.version, flush=True)
+        page.set_default_timeout(25000)
         errors, requests = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
         def intercept(route):
             target = route.request.url
-            if 'railway.app' in target or '/generate' in target or '/ping' in target:
+            if 'railway.app' in target or '/generate' in target or '/ping' in target or '/ui-pack-zip' in target:
                 requests.append(target)
             if target.startswith(url):
                 return route.continue_()
@@ -29,7 +36,8 @@ def check(url):
 
         page.route("**/*", intercept)
         page.goto(url + "#m=synth&playback=arp&bpm=120")
-        page.click("#btn-live")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.tap("#btn-live")
         page.wait_for_function("isPlaying || !live")
         assert page.evaluate("!!live"), (page.inner_text("#status"), errors)
         audio = """() => {
@@ -43,7 +51,7 @@ def check(url):
         page.fill("#knob-bright", "90")
         page.fill("#knob-chaos", "30")
         page.click("#btn-viz")
-        page.keyboard.press("Escape")
+        page.tap("#viz-close")
         page.click("[data-playback=groove]")
         page.click("[data-groove-tmpl=breakbeat]")
         page.click("[data-mode=nature]")
@@ -74,10 +82,23 @@ def check(url):
             assert len(archive.namelist()) == 7 and archive.testzip() is None
         page.click("#btn-live")
         page.reload()
-        page.evaluate("() => { unlockAudio(); audioCtx.audioWorklet.addModule = async () => { throw Error('blocked') } }")
+        page.evaluate("""() => {
+            unlockAudio();
+            Object.defineProperty(Object.getPrototypeOf(audioCtx.audioWorklet), 'addModule', {
+              value: async () => { throw Error('blocked'); }
+            });
+        }""")
         page.click("#btn-live")
-        page.wait_for_function("!live")
+        page.wait_for_selector("#status:text('live audio unavailable')")
         assert page.inner_text("#btn-generate").lower() == "generate"
+        if not sys.argv[1:]:
+            # Force failure with and without the router. No automatic server wakeup.
+            page.evaluate("window.Worker = undefined")
+            for script in ["void 0", "window.glorbEngine = undefined"]:
+                page.evaluate(script)
+                page.click("#btn-generate")
+                page.wait_for_selector("#status:text('Local audio unavailable')")
+            assert page.evaluate("audioFetch('/ui-pack-zip').catch(e => e.message.includes('Local audio'))")
         assert not errors and not requests, (errors, requests)
         browser.close()
 

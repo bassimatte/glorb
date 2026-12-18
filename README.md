@@ -203,12 +203,13 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 
 ## Deployment
 
-- **Frontend** (GitHub Pages): `docs/index.html` — served statically
-- **Backend** (Railway): Flask + gunicorn via Docker — `https://glorb-production.up.railway.app/`
+- **GitHub Pages** serves the entire `docs/` directory, including `engine/`.
+  This branch needs no backend for the static player. See the [migration plan](MIGRATION.md).
+- **Current production API** on Railway uses Flask + gunicorn via Docker — `https://glorb-production.up.railway.app/`
 - The hosted duration limit defaults to 120 seconds when `RAILWAY_PROJECT_ID`
   is present and 300 seconds locally. `GLORB_MAX_DURATION` overrides either
   default. The Flask slider follows the backend limit. GitHub Pages allows 120 seconds.
-- Deploy the backend before publishing the new frontend. A JSON boolean
+- For installations using Python, a JSON boolean
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
@@ -218,7 +219,8 @@ Open the player over HTTPS or localhost and choose **Live**. Audio runs
 until you stop it or leave the page. Adjust Energy, Brightness and Chaos
 while listening. The worklet smooths level, filter and drive changes, and
 the worker applies the new settings to future events. Changing the preset,
-playback mode, pattern or tempo starts a new sequence. The visualizer can
+playback mode, pattern or tempo starts a new sequence after the short queue
+of already rendered blocks (about 0.19 seconds at 44.1 kHz). The visualizer can
 open and close without restarting the music.
 
 **Export WAV** renders a fresh take with the current settings, duration
@@ -243,8 +245,8 @@ with a trailing slash to the latter to test the Flask player.
 Both web players render all 28 presets locally in Continuous, Arp and Groove.
 Serve `docs/` over HTTP with `python -m http.server 8080 --directory docs`
 or run Flask. The player still needs access to its static files. Previews and
-exports run in a Web Worker and fall back to Python if rendering or decoding
-fails. Cancelling a preview terminates its worker.
+exports run in a Web Worker. Flask retains a Python fallback. The static
+player reports local rendering failures and makes no audio API requests. Cancelling a preview terminates its worker.
 
 Arp plays eighth notes at a random or selected tempo. Choose Synth to set
 scale, root and waveform. Other presets retrigger their own sounds. Groove
@@ -269,7 +271,9 @@ preview and export sample rates and verify sequencer timing.
 Use the GitHub Pages URL for the public UI. Opening the Flask URL directly
 necessarily wakes the backend to serve HTML. Avoid external keep-alive checks.
 
-Pages contacts Railway only for server-rendered audio. After five minutes without a successful
+The following applies only if an operator sets `GLORB_API_BASE` in
+`docs/index.html` to an explicit Python API origin. The default is empty.
+After five minutes without a successful
 request, the next audio action checks readiness again. This client-side interval
 does not control Railway's sleep timer. The wakeup indicator appears after 1.2 s.
 Only readiness GETs retry (three attempts maximum, ten seconds each, with
@@ -300,7 +304,7 @@ close, not at peak. Compare these readings with Railway's whole-service memory g
 
 The canonical GitHub Pages site uses cookieless [Umami](https://umami.is/) analytics for anonymous, aggregate product statistics. Tracking is restricted to `bassimatte.github.io/glorb`, respects Do Not Track, excludes URL queries and fragments, and is not loaded by local installations, forks, previews, or the Railway backend. It measures generation attempts and outcomes, playback, ten-second listening engagement, downloads, sharing, and interactions with the optional support request. Custom events use the `glorb_` prefix and the `glorb` tracker tag. No knob values, URLs, filenames, audio, exact error messages, or support-usage units are sent.
 
-The public site keeps a private estimate of successful hosted synthesis work in the browser's `localStorage`. After substantial use it may display a voluntary support request at a natural pause. The request appears at most twice per rolling year, can be postponed for at least 14 days, and includes a permanent opt-out. This local estimate never leaves the browser and never affects access to GLORB.
+The public site keeps a private estimate of successful generation and download activity in the browser's `localStorage`. After substantial use it may display a voluntary support request at a natural pause. The request appears at most twice per rolling year, can be postponed for at least 14 days, and includes a permanent opt-out. This local estimate never leaves the browser and never affects access to GLORB.
 
 ---
 

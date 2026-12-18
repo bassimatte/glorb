@@ -27,15 +27,15 @@ class GlorbLive extends AudioWorkletProcessor {
   attach(port) {
     this.stream = port;
     port.onmessage = ({data}) => {
-      if (data === 'reset') {
-        while (this.queue.length) this.recycle();
-        this.fade = 0;
-      } else {
-        this.queue.push(data);
-        if (!this.ready) {
-          this.ready = true;
-          this.port.postMessage('ready');
-        }
+      // Keep playing queued blocks while the worker fills the new pattern.
+      // Discarding all three here leaves just one block of headroom.
+      const block = data.first || data;
+      block.startsPattern = !!data.first;
+      this.queue.push(block);
+      // Prime before playback so the first worker refill has headroom too.
+      if (!this.ready && this.queue.length >= 3) {
+        this.ready = true;
+        this.port.postMessage('ready');
       }
     };
     for (let i=0; i<4; i++) {
@@ -52,9 +52,14 @@ class GlorbLive extends AudioWorkletProcessor {
 
   process(inputs, outputs) {
     if (!this.active) return false;
+    if (!this.ready) return true;
     const [left,right] = outputs[0];
     for (let i=0; i<left.length; i++) {
       const block = this.queue[0];
+      if (block && this.pos === 0 && block.startsPattern) this.fade = 0;
+      if (this.queue[1]?.startsPattern && block.length-this.pos < sampleRate*.008) {
+        this.fade = Math.min(this.fade, (block.length-this.pos)/(sampleRate*.008));
+      }
       this.level += (this.targetLevel-this.level)*this.smooth;
       this.alpha += (this.targetAlpha-this.alpha)*this.smooth;
       this.drive += (this.targetDrive-this.drive)*this.smooth;

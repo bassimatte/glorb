@@ -954,7 +954,7 @@
     <p>Glorb is a free, open-source procedural sound generator for creating original effects and evolving textures in the browser. Its presets move from electronic blips, UI tones and sci-fi machinery to weather, creatures, Foley, bells and subterranean ambience.</p>
 
     <h3>How it works</h3>
-    <p>Choose one of 28 sound sources and arrange it with Continuous, Arp or Groove playback. A browser worker synthesizes the sound on your device. If local rendering fails, Glorb can use its Python server.</p>
+    <p>Choose one of 28 sound sources and arrange it with Continuous, Arp or Groove playback. A browser worker synthesizes the sound on your device. The static player generates and exports audio locally.</p>
 
     <h3>What you can use it for</h3>
     <p>Use Glorb for game audio, interfaces, film, installations, electronic composition and experimental sound design. Generate fresh variations, listen through the reactive visualiser and export the sounds as WAV files.</p>
@@ -1176,7 +1176,8 @@ python main.py --list                 # list playback modes and presets</pre>
 
 <script src="./engine/router.js"></script>
 <script>
-  const GLORB_API_BASE = 'https://glorb-production.up.railway.app';
+  // Leave empty for browser-only hosting. Set at build time to opt into Python fallback.
+  const GLORB_API_BASE = '';
   // ── Privacy-safe product analytics ───────────────────────────────────────
   const GLORB_ANALYTICS_HOST = 'bassimatte.github.io';
   const GLORB_ANALYTICS_PATH = '/glorb';
@@ -1752,6 +1753,10 @@ python main.py --list                 # list playback modes and presets</pre>
   }
 
   async function audioFetch(path, options = {}) {
+    // All fallback requests, including ZIP downloads, pass through this gate.
+    if (!GLORB_API_BASE) {
+      throw new Error('Local audio unavailable. Reload or try a shorter take in a current browser.');
+    }
     if (Date.now() >= readyUntil) {
       wakePromise ??= wakeServer().finally(() => { wakePromise = null; });
       await wakePromise;
@@ -1963,6 +1968,7 @@ python main.py --list                 # list playback modes and presets</pre>
 
     function frame() {
       bgAnimId = requestAnimationFrame(frame);
+      if (vizActive) return;
       bgTime++;
       const W = bgCanvas.width, H = bgCanvas.height;
       const vol = _getVolume();
@@ -2546,9 +2552,10 @@ python main.py --list                 # list playback modes and presets</pre>
   ══════════════════════════════════════════════════════════════════ */
   const btnViz2 = document.getElementById('btn-viz');
   function resizeVizCanvas() {
-    vizCanvas.width  = vizCanvas.offsetWidth  * window.devicePixelRatio;
-    vizCanvas.height = vizCanvas.offsetHeight * window.devicePixelRatio;
-    vizCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const scale = Math.min(window.devicePixelRatio, 2);
+    vizCanvas.width  = vizCanvas.offsetWidth  * scale;
+    vizCanvas.height = vizCanvas.offsetHeight * scale;
+    vizCtx.scale(scale, scale);
   }
   window.addEventListener('resize', () => { if (vizActive) resizeVizCanvas(); });
 
@@ -2590,7 +2597,8 @@ python main.py --list                 # list playback modes and presets</pre>
     const [ar,ag,ab] = hexToRgb(getCSSVar('--accent'));
     const freqData = new Uint8Array(analyser.frequencyBinCount);
     const timeData = new Uint8Array(analyser.fftSize);
-    const N_BARS=180, INNER_R=Math.min(W,H)*.18, MAX_BAR_H=Math.min(W,H)*.28, RING_R=Math.min(W,H)*.48;
+    const mobile = Math.min(W,H) < 600;
+    const N_BARS=mobile ? 90 : 180, INNER_R=Math.min(W,H)*.18, MAX_BAR_H=Math.min(W,H)*.28, RING_R=Math.min(W,H)*.48;
     function frame() {
       if (!vizActive) return;
       vizAnimId = requestAnimationFrame(frame);
@@ -2606,7 +2614,7 @@ python main.py --list                 # list playback modes and presets</pre>
         vizCtx.strokeStyle=`rgba(${r},${g},${b},${alpha})`;
         vizCtx.lineWidth=(W/N_BARS)*.7;
         vizCtx.shadowColor=`rgba(${ar},${ag},${ab},${amp*.6})`;
-        vizCtx.shadowBlur=amp*18;
+        vizCtx.shadowBlur=mobile ? 0 : amp*18;
         vizCtx.beginPath(); vizCtx.moveTo(x1,y1); vizCtx.lineTo(x2,y2); vizCtx.stroke();
       }
       vizCtx.shadowBlur=0;

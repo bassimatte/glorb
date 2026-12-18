@@ -13,6 +13,10 @@ from playwright.async_api import async_playwright
 
 async def check():
     html = (Path(__file__).parents[1] / "docs/index.html").read_text()
+    # The static build ships without an API. Exercise the opt-in configuration.
+    assert "const GLORB_API_BASE = '';" in html
+    html = html.replace("const GLORB_API_BASE = '';",
+                        "const GLORB_API_BASE = 'https://glorb-production.up.railway.app';")
     wav = io.BytesIO()
     with wave.open(wav, "wb") as audio:
         audio.setparams((2, 2, 22050, 0, "NONE", ""))

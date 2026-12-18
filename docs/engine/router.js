@@ -51,7 +51,7 @@
           return {buffer, blob, zip: archive && new Blob([archive], {type:'application/zip'})};
         } catch (error) {
           if (signal?.aborted || error.name === 'AbortError') throw error;
-          console.warn('Browser audio unavailable, using Python.', error);
+          console.warn('Local audio rendering failed.', error);
         }
       }
       return fallback(body, signal);

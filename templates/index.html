@@ -1882,6 +1882,7 @@ python main.py --list                 # list playback modes and presets</pre>
 
     function frame() {
       bgAnimId = requestAnimationFrame(frame);
+      if (vizActive) return;
       bgTime++;
       const W = bgCanvas.width, H = bgCanvas.height;
       const vol = _getVolume();
@@ -2465,9 +2466,10 @@ python main.py --list                 # list playback modes and presets</pre>
   ══════════════════════════════════════════════════════════════════ */
   const btnViz2 = document.getElementById('btn-viz');
   function resizeVizCanvas() {
-    vizCanvas.width  = vizCanvas.offsetWidth  * window.devicePixelRatio;
-    vizCanvas.height = vizCanvas.offsetHeight * window.devicePixelRatio;
-    vizCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const scale = Math.min(window.devicePixelRatio, 2);
+    vizCanvas.width  = vizCanvas.offsetWidth  * scale;
+    vizCanvas.height = vizCanvas.offsetHeight * scale;
+    vizCtx.scale(scale, scale);
   }
   window.addEventListener('resize', () => { if (vizActive) resizeVizCanvas(); });
 
@@ -2509,7 +2511,8 @@ python main.py --list                 # list playback modes and presets</pre>
     const [ar,ag,ab] = hexToRgb(getCSSVar('--accent'));
     const freqData = new Uint8Array(analyser.frequencyBinCount);
     const timeData = new Uint8Array(analyser.fftSize);
-    const N_BARS=180, INNER_R=Math.min(W,H)*.18, MAX_BAR_H=Math.min(W,H)*.28, RING_R=Math.min(W,H)*.48;
+    const mobile = Math.min(W,H) < 600;
+    const N_BARS=mobile ? 90 : 180, INNER_R=Math.min(W,H)*.18, MAX_BAR_H=Math.min(W,H)*.28, RING_R=Math.min(W,H)*.48;
     function frame() {
       if (!vizActive) return;
       vizAnimId = requestAnimationFrame(frame);
@@ -2525,7 +2528,7 @@ python main.py --list                 # list playback modes and presets</pre>
         vizCtx.strokeStyle=`rgba(${r},${g},${b},${alpha})`;
         vizCtx.lineWidth=(W/N_BARS)*.7;
         vizCtx.shadowColor=`rgba(${ar},${ag},${ab},${amp*.6})`;
-        vizCtx.shadowBlur=amp*18;
+        vizCtx.shadowBlur=mobile ? 0 : amp*18;
         vizCtx.beginPath(); vizCtx.moveTo(x1,y1); vizCtx.lineTo(x2,y2); vizCtx.stroke();
       }
       vizCtx.shadowBlur=0;

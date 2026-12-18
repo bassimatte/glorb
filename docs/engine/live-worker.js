@@ -2,6 +2,7 @@
 importScripts('worker.js', 'sequencer.js');
 
 const random = randomSource(crypto.getRandomValues(new Uint32Array(1))[0]);
+let replacing = false;
 let port, rate, body, renderer, steps, event, offset, packIndex;
 
 function configure(settings, reset) {
@@ -12,7 +13,7 @@ function configure(settings, reset) {
   packIndex = 0;
   steps = body.playback !== 'continuous' || body.preset === 'synth'
     ? stepsFor(body, rate, Infinity, random) : null;
-  port.postMessage('reset');
+  replacing = true;
 }
 
 function nextEvent() {
@@ -26,7 +27,9 @@ function nextEvent() {
   }
   if (preset === 'glorb') return synthesize(body, rate, Infinity, random, true);
   const pack = preset === 'ui-pack';
-  const voice = pack ? Object.values(voices.uiPack())[packIndex++ % 7] : voices[preset]();
+  // Bound scatter work per refill for the continuous Nature textures.
+  const voice = pack ? Object.values(voices.uiPack())[packIndex++ % 7] :
+    preset === 'nature' ? voices.nature(.5) : voices[preset]();
   const frames = Math.round(voice[0]*rate);
   const samples = new Float32Array(frames*2);
   write(voice, samples, 0);
@@ -48,7 +51,9 @@ function fill(block) {
     offset += n;
     i += n;
   }
-  port.postMessage(block, [block.buffer]);
+  // The old pattern stays playable until its replacement arrives.
+  port.postMessage(replacing ? {first:block} : block, [block.buffer]);
+  replacing = false;
 }
 
 self.onmessage = ({data}) => {
