@@ -16,12 +16,12 @@ const formats = {
 const tau = 2 * Math.PI;
 const mix = (a, b, amount) => a + (b - a) * amount;
 
-function synthesize(body, rate, frames, random) {
+function synthesize(body, rate, frames, random, single = false) {
   const knob = name => Math.min(100, Math.max(0, body[name] ?? 50)) / 100;
   const energy = knob('energy'), brightness = knob('brightness'), chaos = knob('chaos');
   const between = (lo, hi) => mix(lo, hi, random());
   const pick = values => values[Math.floor(random() * values.length)];
-  const stereo = new Float32Array(frames * 2);
+  let stereo = single ? null : new Float32Array(frames * 2);
   const low = mix(80, 400, brightness), high = mix(400, 3500, brightness);
   const drive = mix(1.1, 3.5, chaos);
   let start = 0;
@@ -67,6 +67,7 @@ function synthesize(body, rate, frames, random) {
     // Haas widening with alternating lead channel and unequal levels.
     const lag = Math.round(rate * between(.001, .012));
     const level = between(.85, .98);
+    if (single) stereo = new Float32Array(samples.length * 2);
     const lead = random() < .5 ? 0 : 1;
     for (let i = 0; i < samples.length && start + i < frames; i++) {
       const noise = between(-1, 1) * mix(.001, .015, chaos);
@@ -75,6 +76,7 @@ function synthesize(body, rate, frames, random) {
       if (start + i + lag < frames) stereo[2 * (start + i + lag) + 1 - lead] = level * value;
     }
     start += samples.length + Math.round(rate * between(mix(.22, .003, energy), mix(.8, .06, energy)));
+    if (single) return {samples:stereo, interval:start};
   }
   return stereo;
 }

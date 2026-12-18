@@ -35,6 +35,12 @@
          'nature','weather','underwater','granular','lofi','cave','synth'].includes(body.preset ?? body.mode) &&
         ['continuous','arp','groove'].includes(body.playback ?? 'continuous');
     },
+    // Live export needs only the file. Skip allocating a decoded playback buffer.
+    async exportFile(body) {
+      const {bytes, archive} = await render(body);
+      return archive ? new Blob([archive], {type:'application/zip'})
+                     : new Blob([bytes], {type:'audio/wav'});
+    },
     async request(body, signal, context, fallback) {
       if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
       if (this.supports(body)) {

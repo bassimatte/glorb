@@ -145,7 +145,7 @@ function makeVoices(rate, random) {
   return {retro, haptic, bell, bass, pinball, modem, uiPack};
 }
 
-function renderSequence(preset, body, rate, frames, random) {
+function createRenderer(preset, body, rate, random) {
   const voices = makeVoices(rate, random);
   const knob = name => Math.min(100, Math.max(0, body[name] ?? 50)) / 100;
   const energy = knob('energy'), tone = knob('brightness'), chaos = knob('chaos');
@@ -178,6 +178,45 @@ function renderSequence(preset, body, rate, frames, random) {
     return count;
   }
 
+  if (!Object.hasOwn(voices, preset) && !['glorb','synth','ui-pack'].includes(preset)) {
+    if (typeof advancedVoices === 'undefined') importScripts('organic.js', 'environment.js', 'advanced.js');
+    Object.assign(voices, advancedVoices(rate, random, tone, body.variant, energy));
+  }
+  const pack = preset === 'ui-pack' ? Object.keys(voices.uiPack()) : null;
+  function renderSlot(slot, count, velocity, hz, wave) {
+    if (preset === 'glorb') {
+      slot.set(synthesize(body, rate, count, random));
+    } else {
+      const voice = preset === 'synth' ? synthNote(hz, count/rate, wave) :
+        pack ? voices.uiPack()[pack[Math.floor(random()*pack.length)]] :
+        preset === 'nature' ? voices.nature(count/rate) : voices[preset]();
+      write(voice, slot, 0);
+    }
+    for (let i=0; i<count; i++) {
+      const gain = velocity * Math.min(1, (count-i-1)/64);
+      slot[2*i] *= gain;
+      slot[2*i+1] *= gain;
+    }
+  }
+  return {voices, write, renderSlot};
+}
+
+function eventGap(preset, rate, random, energy) {
+  const [min, max] = {
+    retro:[.04,.25], haptic:[.01,.15], bell:[.15,.8],
+    bass:[.05,.3], pinball:[.03,.2], modem:[.03,.22],
+    scifi:[.03,.3], radio:[.02,.25], glitch:[.01,.15], foley:[.08,.4],
+    clockwork:[.025,.22], glass:[.08,.45], gamelan:[.1,.7],
+    creature:[.1,.55], cat:[.25,1.25], birds:[.12,.8],
+    insects:[.04,.4], electricity:[.04,.3], horror:[.1,1.5],
+    nature:[0,0], weather:[.02,.3], underwater:[.05,.5],
+    granular:[.002,.06], lofi:[.02,.2], cave:[.18,.85],
+  }[preset];
+  return Math.round(rate * mix(min,max,random()) * mix(2.5,.25,energy));
+}
+
+function renderSequence(preset, body, rate, frames, random) {
+  const {voices, write, renderSlot} = createRenderer(preset, body, rate, random);
   const sequenced = body.playback === 'arp' || body.playback === 'groove';
   if (preset === 'ui-pack' && !sequenced) {
     const clips = {};
@@ -201,46 +240,20 @@ function renderSequence(preset, body, rate, frames, random) {
   }
 
   const out = new Float32Array(frames*2);
-  if (!Object.hasOwn(voices, preset) && !['glorb','synth','ui-pack'].includes(preset)) {
-    importScripts('organic.js', 'environment.js', 'advanced.js');
-    Object.assign(voices, advancedVoices(rate, random, tone, body.variant, energy));
-  }
   if (sequenced || preset === 'synth') {
     importScripts('sequencer.js');
-    const pack = preset === 'ui-pack' ? Object.keys(voices.uiPack()) : null;
     sequence(body, rate, frames, random, (start, count, velocity, hz, wave) => {
       const slot = out.subarray(start*2, (start+count)*2);
-      if (preset === 'glorb') {
-        slot.set(synthesize(body, rate, count, random));
-      } else {
-        const voice = preset === 'synth' ? synthNote(hz, count/rate, wave) :
-          pack ? voices.uiPack()[pack[Math.floor(random()*pack.length)]] :
-          preset === 'nature' ? voices.nature(count/rate) : voices[preset]();
-        write(voice, slot, 0);
-      }
-      for (let i=0; i<count; i++) {
-        const gain = velocity * Math.min(1, (count-i-1)/64);
-        slot[2*i] *= gain;
-        slot[2*i+1] *= gain;
-      }
+      renderSlot(slot, count, velocity, hz, wave);
     });
     master(out, rate);
     return {samples:out};
   }
-  const [min, max] = {
-    retro:[.04,.25], haptic:[.01,.15], bell:[.15,.8],
-    bass:[.05,.3], pinball:[.03,.2], modem:[.03,.22],
-    scifi:[.03,.3], radio:[.02,.25], glitch:[.01,.15], foley:[.08,.4],
-    clockwork:[.025,.22], glass:[.08,.45], gamelan:[.1,.7],
-    creature:[.1,.55], cat:[.25,1.25], birds:[.12,.8],
-    insects:[.04,.4], electricity:[.04,.3], horror:[.1,1.5],
-    nature:[0,0], weather:[.02,.3], underwater:[.05,.5],
-    granular:[.002,.06], lofi:[.02,.2], cave:[.18,.85],
-  }[preset];
+  const energy = Math.min(100, Math.max(0, body.energy ?? 50)) / 100;
   let start = 0;
   while (start < frames) {
     start += write(voices[preset](), out, start);
-    start += Math.round(rate * mix(min,max,random()) * mix(2.5,.25,energy));
+    start += eventGap(preset, rate, random, energy);
   }
   master(out, rate);
   return {samples: out};

@@ -460,7 +460,7 @@
     #btn-generate:active:not(:disabled) { transform: translateY(0); }
     #btn-generate:disabled { opacity: .35; cursor: not-allowed; }
 
-    #btn-play, #btn-download, #btn-viz {
+    #btn-live, #btn-play, #btn-download, #btn-viz {
       padding: 16px 20px;
       background: transparent;
       border: 1px solid var(--border);
@@ -475,11 +475,11 @@
       transition: all .15s;
       display: none;
     }
-    #btn-play:hover, #btn-download:hover, #btn-viz:hover {
+    #btn-live:hover, #btn-play:hover, #btn-download:hover, #btn-viz:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
-    #btn-play.playing {
+    #btn-live[aria-pressed="true"], #btn-play.playing {
       border-color: var(--danger);
       color: var(--danger);
     }
@@ -542,11 +542,10 @@
 
     /* Nature sub-variant pills */
     #nature-variants {
-      display: none;
+      display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
-    #nature-variants.visible { display: flex; }
     #status {
       font-size: 11px;
       color: var(--muted);
@@ -914,6 +913,7 @@
 
     <div class="row actions">
       <button id="btn-generate">Generate</button>
+      <button id="btn-live" aria-pressed="false" title="Stream until stopped. Export renders a separate take.">▶ Live</button>
       <button id="btn-play">▶ Play</button>
       <button id="btn-viz">⬡ Visualize</button>
       <button id="btn-download">↓ Save</button>
@@ -1461,6 +1461,7 @@ python main.py --list                 # list playback modes and presets</pre>
   /* ══════════════════════════════════════════════════════════════════
      SHARED STATE
   ══════════════════════════════════════════════════════════════════ */
+  let live = null;
   let audioCtx    = null;
   let audioBuffer = null;
   let sourceNode  = null;
@@ -2168,6 +2169,7 @@ python main.py --list                 # list playback modes and presets</pre>
   }
 
   function refreshDownload() {
+    if (live) return;
     const ready = canDownload();
     btnDl.style.display = ready ? 'inline-block' : 'none';
     if (!audioBuffer || btnGen.disabled) return;
@@ -2183,6 +2185,7 @@ python main.py --list                 # list playback modes and presets</pre>
   }
 
   function schedulePreview(delay = 900) {
+    if (live) return live.update();
     if (btnGen.disabled) return;
     unlockAudio();
     const body = {...renderSettings(2), quality: 'standard', preview: true};
@@ -2413,6 +2416,7 @@ python main.py --list                 # list playback modes and presets</pre>
 
   let generated = null;
   btnGen.addEventListener('click', async () => {
+    if (live) return live.exportTake();
     unlockAudio(); // must happen synchronously inside the gesture for mobile
     stopPlayback(); btnGen.disabled = true;
     btnPlay.style.display = btnViz.style.display = btnDl.style.display = 'none';
@@ -2549,6 +2553,12 @@ python main.py --list                 # list playback modes and presets</pre>
   window.addEventListener('resize', () => { if (vizActive) resizeVizCanvas(); });
 
   function openViz() {
+    if (live) {
+      vizActive = true;
+      vizOverlay.classList.add('active');
+      resizeVizCanvas();
+      return drawViz();
+    }
     if (!audioBuffer) return;
     stopPlayback(); vizActive = true;
     vizOverlay.classList.add('active'); resizeVizCanvas();
@@ -2559,6 +2569,7 @@ python main.py --list                 # list playback modes and presets</pre>
   function closeViz() {
     vizActive = false; vizOverlay.classList.remove('active');
     if (vizAnimId) { cancelAnimationFrame(vizAnimId); vizAnimId = null; }
+    if (live) return;
     stopPlayback();
     maybeShowSupportPrompt('listening');
   }
@@ -2661,5 +2672,6 @@ python main.py --list                 # list playback modes and presets</pre>
   })();
 
 </script>
+<script src="./engine/live.js"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@ function synthNote(hz, duration, wave) {
   }];
 }
 
-function sequence(body, rate, frames, random, emit) {
+function* stepsFor(body, rate, frames, random) {
   const pick = values => values[Math.floor(random()*values.length)];
   const groove = body.playback === 'groove';
   const bpm = body.bpm ?? (groove ? 90 : mix(65,175,random()));
@@ -53,6 +53,11 @@ function sequence(body, rate, frames, random, emit) {
     const degree = pattern[step%pattern.length];
     const note = midi + scale[degree%scale.length] + 12*Math.floor(degree/scale.length);
     const hz = 440 * 2**((note-69)/12);
-    emit(start, count, groove ? velocity : 1, hz, wave);
+    const next = Math.round((position+spacing)*beat*rate);
+    yield [start, count, groove ? velocity : 1, hz, wave, next-start];
   }
+}
+
+function sequence(body, rate, frames, random, emit) {
+  for (const step of stepsFor(body, rate, frames, random)) emit(...step);
 }

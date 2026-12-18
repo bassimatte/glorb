@@ -212,6 +212,32 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
+### Live playback (development)
+
+Open the player over HTTPS or localhost and choose **Live**. Audio runs
+until you stop it or leave the page. Adjust Energy, Brightness and Chaos
+while listening. The worklet smooths level, filter and drive changes, and
+the worker applies the new settings to future events. Changing the preset,
+playback mode, pattern or tempo starts a new sequence. The visualizer can
+open and close without restarting the music.
+
+**Export WAV** renders a fresh take with the current settings, duration
+and quality while Live keeps playing. It does not record your performance.
+Continuous UI Pack exports seven WAVs as a ZIP. Live playback and live
+export use only the browser. If Live is unavailable, use **Generate**.
+
+The worker synthesizes one event at a time and sends stereo samples
+directly to an AudioWorklet through a MessageChannel. Four reusable
+2,048-frame blocks occupy 64 KiB in total. Event buffers, any previous
+generated take and file exports use additional memory. Live keeps no
+history, so longer listening sessions need no larger playback buffer.
+On slow devices, heavy synthesis or concurrent export can cause dropouts.
+
+Run `node tests/check_stream.cjs` for all 84 live combinations and
+`python tests/check_live.py` for Chromium playback, controls, exports,
+restart and unavailable-worklet handling. Pass a running local Flask URL
+with a trailing slash to the latter to test the Flask player.
+
 ### Browser synthesis (development)
 
 Both web players render all 28 presets locally in Continuous, Arp and Groove.
