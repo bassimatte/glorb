@@ -827,7 +827,7 @@
     </div>
     <!-- Arp extended controls -->
     <div class="row" id="arp-row" style="display:none">
-      <small id="arp-hint" style="width:100%;color:var(--muted)">Select Synth to choose scale, root and waveform.</small>
+      <small id="arp-hint" style="width:100%;color:var(--muted)">Choosing a scale, root or waveform switches the preset to Synth.</small>
       <span class="label">Arp</span>
       <div style="display:flex;flex-direction:column;gap:8px;flex:1">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -855,7 +855,7 @@
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="knob-label" style="min-width:42px">Wave</span>
+          <span class="knob-label" style="min-width:42px">Waveform</span>
           <div class="pills" id="arp-waves">
             <button class="pill active" data-arp-wave="">Rand</button>
             <button class="pill" data-arp-wave="tri">Tri</button>
@@ -2264,9 +2264,6 @@ python main.py --list                 # list playback modes and presets</pre>
   }
 
   function updateSubRows() {
-    for (const id of ['arp-scales','arp-roots','arp-waves']) {
-      document.getElementById(id).parentElement.style.display = selectedMode === 'synth' ? 'flex' : 'none';
-    }
     document.getElementById('arp-hint').hidden = selectedMode === 'synth';
     natureRow.style.display = selectedMode === 'nature' ? 'flex' : 'none';
     arpRow.style.display    = selectedPlayback === 'arp'    ? 'flex' : 'none';
@@ -2287,12 +2284,15 @@ python main.py --list                 # list playback modes and presets</pre>
     });
   });
 
+  function selectPreset(mode) {
+    selectedMode = mode;
+    modePills.forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+    updateSubRows();
+  }
+
   modePills.forEach(p => {
     p.addEventListener('click', () => {
-      modePills.forEach(x => x.classList.remove('active'));
-      selectedMode = p.dataset.mode;
-      p.classList.add('active');
-      updateSubRows();
+      selectPreset(p.dataset.mode);
       pushHash();
 
       schedulePreview(100);
@@ -2314,6 +2314,7 @@ python main.py --list                 # list playback modes and presets</pre>
       p.addEventListener('click', () => {
         pills.forEach(x => x.classList.remove('active'));
         p.classList.add('active');
+        if (stateKey.startsWith('arp-') && selectedMode !== 'synth') selectPreset('synth');
         onChange(p.dataset[stateKey.replace(/-([a-z])/g, (_, c) => c.toUpperCase())]);
         schedulePreview(); pushHash();
       });

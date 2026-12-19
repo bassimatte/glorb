@@ -35,7 +35,19 @@ def check(url):
             route.abort()
 
         page.route("**/*", intercept)
-        page.goto(url + "#m=synth&playback=arp&bpm=120")
+        page.goto(url)
+        page.tap("[data-playback=arp]")
+        assert page.evaluate("renderSettings().preset") == "glorb"
+        for selector in ("#arp-scales", "#arp-roots", "#arp-waves"):
+            assert page.is_visible(selector)
+        for option in ("scale=major", "root=D", "wave=tri"):
+            page.tap("[data-mode=clockwork]")
+            page.tap(f"[data-arp-{option}]")
+            assert page.is_visible("[data-mode=synth].active")
+        page.reload()
+        settings = page.evaluate("renderSettings()")
+        assert settings["preset"] == "synth" and settings["playback"] == "arp"
+        assert (settings["arp_scale"], settings["arp_root"], settings["arp_wave"]) == ("major", "D", "tri")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.tap("#btn-live")
         page.wait_for_function("isPlaying || !live")

@@ -248,8 +248,9 @@ or run Flask. The player still needs access to its static files. Previews and
 exports run in a Web Worker. Flask retains a Python fallback. The static
 player reports local rendering failures and makes no audio API requests. Cancelling a preview terminates its worker.
 
-Arp plays eighth notes at a random or selected tempo. Choose Synth to set
-scale, root and waveform. Other presets retrigger their own sounds. Groove
+Arp plays eighth notes at a random or selected tempo. Choosing a scale,
+root or waveform switches to Synth. Changing only the tempo keeps the
+current preset and retriggers its own sounds. Groove
 uses five four-beat patterns with accents. Share links include playback
 settings and old `#m=arp` links select Synth with Arp. Continuous UI Pack
 exports seven individual WAVs in a ZIP. Sequenced UI Pack exports one WAV.
