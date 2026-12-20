@@ -19,7 +19,7 @@
       worker.onmessage = ({data}) => finish(resolve, data);
       worker.onerror = event => {
         event.preventDefault();
-        finish(reject, new Error('Browser audio worker failed'));
+        finish(reject, event.error || new Error('Browser audio worker failed'));
       };
       worker.onmessageerror = () => finish(reject, new Error('Invalid worker message'));
       worker.postMessage(settings);
@@ -52,6 +52,15 @@
         } catch (error) {
           if (signal?.aborted || error.name === 'AbortError') throw error;
           console.warn('Local audio rendering failed.', error);
+          try {
+            const result = await fallback(body, signal);
+            window.glorbMonitor?.report('worker', error);
+            return result;
+          } catch (fallbackError) {
+            // Keep the user-facing fallback error and report the original source once.
+            if (fallbackError instanceof Error && !fallbackError.cause) fallbackError.cause = error;
+            throw fallbackError;
+          }
         }
       }
       return fallback(body, signal);

@@ -48,6 +48,7 @@
       triggerDownload(URL.createObjectURL(file), name);
       setStatus(live ? 'live · take exported' : 'take exported');
     } catch (error) {
+      window.glorbMonitor?.report('export', error);
       setStatus('export failed · try Generate after stopping Live', 'error');
     } finally {
       btnGen.disabled = false;
@@ -66,8 +67,10 @@
     btnGen.textContent = label();
     setStatus('starting live audio…', 'active');
     const session = live = {exportTake, update() {}};
-    function fail() {
-      if (live === session) stop('live audio unavailable · use Generate');
+    function fail(error) {
+      if (live !== session) return;
+      window.glorbMonitor?.report('playback', error?.error || error);
+      stop('live audio unavailable · use Generate');
     }
     session.timer = setTimeout(fail, 10000);
     try {
@@ -108,7 +111,7 @@
         btnGen.textContent = label();
       };
       session.update();
-    } catch (error) { fail(); }
+    } catch (error) { fail(error); }
   });
   window.addEventListener('pagehide', () => stop());
 })();

@@ -709,7 +709,17 @@
       min-width: 290px; display: none;
       box-shadow: 0 8px 32px rgba(0,0,0,.6);
     }
-    #float-drawer.open { display: block; }
+    #float-drawer.open { display: block; max-height: 80vh; overflow-y: auto; }
+    #problem-dialog {
+      margin: auto; width: min(420px, 92vw); padding: 22px; color: var(--fg);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      font: 13px/1.5 var(--font);
+    }
+    #problem-dialog::backdrop { background: #0009; }
+    #problem-dialog textarea {
+      width: 100%; margin-top: 8px; padding: 10px; resize: vertical; font: inherit;
+      color: var(--fg); background: var(--bg); border: 1px solid var(--border);
+    }
     .dr { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .dr:last-child { margin-bottom: 0; }
     .dr-label {
@@ -1057,6 +1067,7 @@
     <p>Click the <strong>🔗</strong> button to copy a shareable link. The URL preserves the playback mode, preset, playback-specific controls, knobs, duration, quality, theme, and background.</p>
 
     <h3>Privacy</h3>
+    <p>On configured development builds, Sentry receives error categories, app code locations, version and broad playback settings. Automatic reports exclude audio, raw messages and shared links. Do Not Track and Global Privacy Control disable reporting.</p>
     <p>The public Glorb website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It records generation attempts and outcomes, playback, ten-second listening engagement, downloads, sharing, and interactions with the optional support request so the project can be improved. Glorb does not send knob values, URLs, filenames, audio, exact error messages, or its private support-usage estimate. Analytics is disabled for local installations, repository forks, preview deployments, and the Railway backend.</p>
 
     <h3>Offline / Terminal</h3>
@@ -1152,6 +1163,7 @@ python main.py --list                 # list playback modes and presets</pre>
   <button id="viz-close">✕ close</button>
 </div>
 
+<script {% if reporting %}data-branch="dev" data-sha="{{ reporting.sha }}" data-dsn="{{ reporting.dsn }}"{% endif %} src="/engine/monitor.js"></script>
 <script src="/engine/router.js"></script>
 <script>
   // ── Privacy-safe product analytics ───────────────────────────────────────
@@ -1242,6 +1254,7 @@ python main.py --list                 # list playback modes and presets</pre>
   }
 
   function trackUsage(eventName, properties = {}) {
+    window.glorbMonitor?.action(eventName);
     if (!analyticsIsConfigured()) return false;
     const schema = GLORB_ANALYTICS_SCHEMA[eventName];
     if (!schema) return false;
@@ -2140,7 +2153,10 @@ python main.py --list                 # list playback modes and presets</pre>
         updateAllPlayButtons();
         setStatus('preview · 2s — Generate for full clip', 'active');
       } catch (error) {
-        if (!controller.signal.aborted) setStatus(error.message, 'error');
+        if (!controller.signal.aborted) {
+          window.glorbMonitor?.report('preview', error);
+          setStatus(error.message, 'error');
+        }
       } finally {
         if (previewController === controller) cancelPreview();
       }
@@ -2378,6 +2394,7 @@ python main.py --list                 # list playback modes and presets</pre>
       btnPlay.textContent = '■ Stop'; btnPlay.classList.add('playing');
       startProgressLoop(startedAt);
     } catch (error) {
+      window.glorbMonitor?.report('generate', error);
       const msg = error.message;
       trackUsage('generation_failed', {
         playback: analyticsPlayback(), reason: analyticsFailureReason(msg),
@@ -2425,6 +2442,7 @@ python main.py --list                 # list playback modes and presets</pre>
         if (!isPlaying) maybeShowSupportPrompt('download');
         setStatus('zip downloaded — 7 individual wavs');
       } catch(e) {
+        window.glorbMonitor?.report('download', e);
         trackUsage('download_failed', {
           playback: analyticsPlayback(), format: 'zip', reason: analyticsFailureReason(e.message),
         });
@@ -2581,8 +2599,9 @@ python main.py --list                 # list playback modes and presets</pre>
     const REPO = 'bassimatte/glorb';
     const BASE = 'https://github.com/' + REPO;
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/commits/main?per_page=1`);
-      const d = await r.json();
+      const sha = document.querySelector('script[data-branch="dev"]')?.dataset.sha;
+      const d = sha ? {sha} : await fetch(`https://api.github.com/repos/${REPO}/commits/main?per_page=1`)
+        .then(response => response.json());
       if (d && d.sha) {
         const el = document.getElementById('app-version-link');
         if (el) {

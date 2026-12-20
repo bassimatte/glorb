@@ -213,6 +213,43 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
+### Development error reporting
+
+GLORB uses the same opt-in development policy as MANTICE. The public
+GitHub Pages player never loads Sentry. For a development session, use a
+separate JavaScript project in Sentry and enable IP address scrubbing.
+Set `GLORB_SENTRY_DSN` to its **public browser DSN** in the server
+environment. Never supply an auth token, a DSN containing a secret or
+another application's project key.
+
+- For the static player, run `python dev_preview.py` from the dev checkout
+  and open http://127.0.0.1:3000/. Use `PORT` to change the port. The
+  preview reads the actual Git branch and commit. A plain file server
+  leaves reporting off.
+- For Flask, supply `GITHUB_BRANCH=dev` and `GITHUB_SHA` with the deployed
+  commit. Railway's Git branch and SHA take precedence when available.
+  Reporting requires a valid dev configuration. Unset the DSN and restart
+  to turn it off.
+
+The SDK is integrity-pinned. Do Not Track and Global Privacy Control disable
+both automatic reporting and **Settings → Report a problem**. The first 12
+non-cancellation errors per page can include a workflow category, release,
+error type, first-party source locations, up to four recent action names,
+playback mode, Live state and quality. Reports exclude raw messages, audio,
+preset names, shared URLs and user identifiers. No replay or tracing runs.
+Sentry receives normal browser network metadata. A manual report sends the
+description the user chooses to submit. Failed submissions retain the text
+for retry.
+
+Run the browser checks with Playwright and Chromium. Tests intercept the
+SDK and all event deliveries, including a failed submission and retry.
+
+```sh
+curl -fsSL https://browser.sentry-cdn.com/9.47.0/bundle.min.js -o /tmp/glorb-sentry.js
+python tests/check_reporting.py /tmp/glorb-sentry.js
+python -m unittest test_reporting
+```
+
 ### Live playback (development)
 
 Open the player over HTTPS or localhost and choose **Live**. Audio runs
