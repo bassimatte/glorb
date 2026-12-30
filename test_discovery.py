@@ -49,3 +49,19 @@ class DiscoveryTests(unittest.TestCase):
                 if slug == 'licensing':
                     self.assertIn('SOFTWARE-LICENSING.md', html)
                     self.assertIn('glorb/blob/main/LICENSE', html)
+
+    def test_sound_examples_and_sitemap(self):
+        from xml.etree import ElementTree
+        from build_guides import GUIDES, SITE, DOCS, pages, sitemap
+        self.assertEqual((DOCS / 'sitemap.xml').read_text(), sitemap())
+        urls = [e.text for e in ElementTree.fromstring(sitemap()).findall('.//{*}loc')]
+        self.assertCountEqual(urls, [SITE] + [SITE + path.parent.name + '/' for path, _ in pages()])
+        for slug in GUIDES:
+            html = (DOCS / slug / 'index.html').read_text()
+            metadata = json.loads(html.split('<script type="application/ld+json">')[1].split('</script>')[0])
+            audio = metadata['audio']
+            self.assertEqual(audio['@type'], 'AudioObject')
+            filename = f'examples/{slug}.mp3'
+            self.assertEqual(audio['contentUrl'], SITE + filename)
+            self.assertIn(f'src="../{filename}"', html)
+            self.assertGreater((DOCS / filename).stat().st_size, 1000)

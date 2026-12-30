@@ -8,6 +8,14 @@ For a quick start, try **Retro** with **Groove** for a game cue or **Underwater*
 
 ---
 
+## Sound recipes and audio examples
+
+- [Free game sound effect generator](https://bassimatte.github.io/glorb/game-sound-generator/) — Bumper rush and Clockwork gate
+- [8-bit sound generator](https://bassimatte.github.io/glorb/8-bit-sound-generator/) — Pixel sprint and Moonlit cartridge
+- [Ambient sound generator](https://bassimatte.github.io/glorb/ambient-sound-generator/) — Rain at dusk and Below the pier
+- [Sci-fi sound generator](https://bassimatte.github.io/glorb/sci-fi-sound-generator/) — Orbital bursts and Reactor pulse
+- [UI sound generator](https://bassimatte.github.io/glorb/ui-sound-generator/) — Seven interface cues and Tap sequence
+
 ## Player guides
 
 - [Your first sound](https://bassimatte.github.io/glorb/getting-started/)

@@ -28,3 +28,11 @@ The event uses an exact hostname allowlist. It never uses query or fragment hint
 Edit the guide text in `build_guides.py`. The catalogue takes its preset names and descriptions from `docs/index.html`. Run `python build_guides.py` and commit the generated pages in `docs/` with the source. GitHub Pages serves them directly. Search is optional, and the complete catalogue and FAQ remain in the HTML without JavaScript.
 
 Run `python -m unittest test_discovery` and `python tests/check_guides.py` before publishing. The browser check tests mobile and desktop widths, all preset links and an actual WAV export. Preserve the existing MIT license and link to the [portfolio standard](https://github.com/bassimatte/bassimatte.github.io/blob/main/SOFTWARE-LICENSING.md) when explaining its scope.
+
+## Sound recipes, audio and sitemap
+
+Edit the five pairs of recipes in `sound_guides.py`. Each primary recipe supplies both the settings in its player link and the input to the browser worker for a recorded example. The example uses a fixed seed. The player generates a new take each time, so sharing settings does not reproduce the recording exactly.
+
+To refresh the examples after changing primary settings or synthesis, run `python render_demos.py` with Node.js and FFmpeg (libmp3lame) installed. This runs the actual worker in a local Node context, fades the edges, adjusts the listening level and encodes preview MP3s. The site uses the amplitude envelopes in `demo_peaks.json` for waveform illustrations. The player continues to export WAVs and ZIPs. Commit the regenerated files with the recipes.
+
+Run `python build_guides.py` to rebuild the HTML and `docs/sitemap.xml`. After publishing to Pages, submit https://bassimatte.github.io/glorb/sitemap.xml to search engines or reference it from the parent site's robots.txt. The sitemap covers the player and ten guides. Exclude recipe fragments because they configure the same player.

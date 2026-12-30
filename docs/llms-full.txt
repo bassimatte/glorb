@@ -79,6 +79,14 @@ Use a modern browser with JavaScript, Web Audio and Web Workers. Live also needs
 
 GitHub Pages serves static files. Web Workers synthesize audio locally. The public player uses Umami for aggregate usage statistics, including referrals from recognized AI assistants when available. GLORB does not upload generated audio for analytics. The repository includes an optional Python CLI and Flask server.
 
+## Sound recipes and audio examples
+
+- [Free game sound effect generator](https://bassimatte.github.io/glorb/game-sound-generator/) — Bumper rush and Clockwork gate
+- [8-bit sound generator](https://bassimatte.github.io/glorb/8-bit-sound-generator/) — Pixel sprint and Moonlit cartridge
+- [Ambient sound generator](https://bassimatte.github.io/glorb/ambient-sound-generator/) — Rain at dusk and Below the pier
+- [Sci-fi sound generator](https://bassimatte.github.io/glorb/sci-fi-sound-generator/) — Orbital bursts and Reactor pulse
+- [UI sound generator](https://bassimatte.github.io/glorb/ui-sound-generator/) — Seven interface cues and Tap sequence
+
 ## Player guides
 
 - [Your first sound](https://bassimatte.github.io/glorb/getting-started/)

@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import threading
+from urllib.parse import parse_qs, urlsplit
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
@@ -64,6 +65,38 @@ with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright()
     with page.expect_download() as download:
         page.click('#btn-download')
     assert download.value.path().read_bytes()[:4] == b'RIFF'
+    page.goto(base)
+    guides = page.locator('.about-glorb-links a[href$="-sound-generator/"]').evaluate_all(
+        'links => links.map(link => link.href)')
+    assert len(guides) == 5
+    for guide in guides:
+        for width in (320, 1280):
+            page.set_viewport_size({'width': width, 'height': 820})
+            assert page.goto(guide).ok
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), guide
+            assert page.locator('audio').evaluate("a => a.paused && a.preload === 'none'")
+        page.locator('audio').evaluate('a => a.play()')
+        page.wait_for_function("document.querySelector('audio').currentTime > 0", timeout=5000)
+        links = page.locator('.recipe a').evaluate_all('links => links.map(link => link.href)')
+        assert len(links) == 2
+        for url in links:
+            page.goto(url)
+            settings = parse_qs(urlsplit(url).fragment)
+            actual = parse_qs(urlsplit(page.url).fragment)
+            for key, value in settings.items():
+                assert actual.get(key) == value, (key, settings, actual)
+            assert page.locator('.mode-pill.active').get_attribute('data-mode') == settings['m'][0]
+            assert page.locator('[data-playback].active').get_attribute('data-playback') == settings['playback'][0]
+            page.click('#btn-generate')
+            page.wait_for_selector('#btn-play.playing', timeout=15000)
+            if settings['m'] == ['ui-pack'] and settings['playback'] == ['continuous']:
+                with page.expect_download() as pack:
+                    page.click('#btn-download')
+                from zipfile import ZipFile
+                with ZipFile(pack.value.path()) as archive:
+                    assert len(archive.namelist()) == 7
+                    assert archive.testzip() is None
+            page.goto(guide)
     assert not errors, errors
     browser.close()
     server.shutdown()
