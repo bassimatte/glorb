@@ -8,6 +8,14 @@ For a quick start, try **Retro** with **Groove** for a game cue or **Underwater*
 
 ---
 
+## Player guides
+
+- [Your first sound](https://bassimatte.github.io/glorb/getting-started/)
+- [Preset catalogue](https://bassimatte.github.io/glorb/presets/)
+- [How GLORB makes sound](https://bassimatte.github.io/glorb/technical/)
+- [Frequently asked questions](https://bassimatte.github.io/glorb/faq/)
+- [Software and audio rights](https://bassimatte.github.io/glorb/licensing/)
+
 ## What you hear
 
 Glorb combines **3 playback modes** with **28 sound-source presets**. Choose how events are arranged, then choose what they sound like; every combination is generated procedurally.

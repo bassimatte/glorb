@@ -22,3 +22,9 @@ GitHub applies these fields to the entire repository. Review and apply them sepa
 Filter by the `glorb` tag and the `glorb_ai_referral` event, then group by `source`. Values are `chatgpt`, `claude`, `perplexity`, `gemini` and `copilot`. Count one event per qualifying page load. Compare trends across equal periods. Referrer suppression, privacy preferences and blocking can hide visits. Reloads can inflate counts. These numbers measure attributable arrivals, not citations, unique people or training usage.
 
 The event uses an exact hostname allowlist. It never uses query or fragment hints. The Pages tracker reduces referrers to their origin, omits page queries and fragments and skips loading under Do Not Track or Global Privacy Control. Self-hosted and development copies do not track visits.
+
+## Editing the knowledge base
+
+Edit the guide text in `build_guides.py`. The catalogue takes its preset names and descriptions from `docs/index.html`. Run `python build_guides.py` and commit the generated pages in `docs/` with the source. GitHub Pages serves them directly. Search is optional, and the complete catalogue and FAQ remain in the HTML without JavaScript.
+
+Run `python -m unittest test_discovery` and `python tests/check_guides.py` before publishing. The browser check tests mobile and desktop widths, all preset links and an actual WAV export. Preserve the existing MIT license and link to the [portfolio standard](https://github.com/bassimatte/bassimatte.github.io/blob/main/SOFTWARE-LICENSING.md) when explaining its scope.

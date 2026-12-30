@@ -27,3 +27,25 @@ class DiscoveryTests(unittest.TestCase):
         guide = Path('docs/llms-full.txt').read_text()
         self.assertEqual(len(presets), 28)
         self.assertCountEqual(presets, re.findall(r'^- \*\*(.*?)\*\* —', guide, re.M))
+
+    def test_static_guides(self):
+        from build_guides import PAGES, SITE, pages
+        for path, html in pages():
+            with self.subTest(path=path):
+                self.assertEqual(path.read_text(encoding='utf-8'), html, 'Run python build_guides.py')
+                slug = path.parent.name
+                url = SITE + slug + '/'
+                self.assertIn(f'href="{slug}/"', Path('docs/index.html').read_text())
+                for file in ('README.md', 'docs/llms.txt', 'docs/llms-full.txt'):
+                    self.assertIn(url, Path(file).read_text())
+                schema = json.loads(html.split('<script type="application/ld+json">')[1].split('</script>')[0])
+                self.assertEqual(schema['url'], url)
+                for key in PAGES:
+                    self.assertIn(f'href="../{key}/"', html)
+                if slug == 'presets':
+                    self.assertEqual(len(schema['mainEntity']['itemListElement']), 28)
+                if slug == 'faq':
+                    self.assertEqual(len(schema['mainEntity']), html.count('<details>'))
+                if slug == 'licensing':
+                    self.assertIn('SOFTWARE-LICENSING.md', html)
+                    self.assertIn('glorb/blob/main/LICENSE', html)

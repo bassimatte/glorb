@@ -1,0 +1,39 @@
+:root { color-scheme: dark; --accent: #00ff88; --line: #303037; }
+* { box-sizing: border-box; }
+body { background: #090909; color: #d3d3da; font: 1.05rem/1.65 system-ui, sans-serif;
+  margin: auto; width: min(91%, 960px); padding: 1.4rem 0 3rem; }
+a { color: var(--accent); text-underline-offset: .22em; }
+a:hover { color: white; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+header, footer, nav, .brand { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+header, footer { justify-content: space-between; padding: 1rem 0; }
+header, footer, nav, small, label, #count, .cta { font: 600 .9rem/1.5 ui-monospace, monospace; }
+.brand { color: white; font-size: 1.3rem; letter-spacing: .12em; }
+nav { margin-top: .6rem; padding: .6rem 0; border-block: 1px solid var(--line); }
+nav a { color: #bbbcc7; padding: .45rem .6rem; }
+header a, nav a, .cards a, .cta { text-decoration: none; }
+[aria-current], .cta { background: var(--accent); color: #090909; border-radius: .35rem; }
+[aria-current]:hover, .cta:hover { background: white; color: #090909; }
+h1, h2, strong, dt { color: white; }
+h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.08; letter-spacing: -.05em; margin: 3rem 0 1.25rem; }
+.intro { font-size: 1.18rem; color: #b4b6c1; margin-bottom: 2rem; }
+h2 { margin: 2.4rem 0 .6rem; font-size: 1.3rem; }
+p, ol, ul, details, dl { max-width: 68ch; }
+li, dd { margin-bottom: .85rem; }
+dd { margin-left: 0; }
+dt, summary { font-weight: 650; }
+summary { cursor: pointer; padding: 1rem 0; }
+summary::marker, details[open] summary, small { color: var(--accent); }
+details { border-bottom: 1px solid var(--line); }
+details p { margin-top: 0; }
+.cta { display: inline-block; padding: .85rem 1rem; }
+input { display: block; width: 100%; padding: .85rem 1rem; margin-top: .5rem; font: inherit; }
+.cards { max-width: none; padding: 0; list-style: none; display: grid; gap: .9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.cards li { margin: 0; }
+.cards a, input { border-radius: .6rem; border: 1px solid var(--line); background: #141417; color: #c7c7cf; }
+.cards a { display: block; padding: 1.2rem; height: 100%; }
+.cards small { float: right; }
+.cards strong { display: block; margin-bottom: .4rem; font-size: 1.2rem; }
+.cards a:hover { border-color: var(--accent); }
+footer { margin-top: 3rem; border-top: 1px solid var(--line); }

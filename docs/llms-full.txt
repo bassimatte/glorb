@@ -79,6 +79,14 @@ Use a modern browser with JavaScript, Web Audio and Web Workers. Live also needs
 
 GitHub Pages serves static files. Web Workers synthesize audio locally. The public player uses Umami for aggregate usage statistics, including referrals from recognized AI assistants when available. GLORB does not upload generated audio for analytics. The repository includes an optional Python CLI and Flask server.
 
+## Player guides
+
+- [Your first sound](https://bassimatte.github.io/glorb/getting-started/)
+- [Preset catalogue](https://bassimatte.github.io/glorb/presets/)
+- [How GLORB makes sound](https://bassimatte.github.io/glorb/technical/)
+- [Frequently asked questions](https://bassimatte.github.io/glorb/faq/)
+- [Software and audio rights](https://bassimatte.github.io/glorb/licensing/)
+
 ## References
 
 - [Official player](https://bassimatte.github.io/glorb/)
