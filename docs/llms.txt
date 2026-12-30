@@ -29,3 +29,7 @@
 - [Source and README](https://github.com/bassimatte/glorb): Browser engine, optional Python tools and local setup.
 - [Software license](https://github.com/bassimatte/glorb/blob/main/LICENSE): MIT terms for the original code.
 - [Matteo Bassi](https://bassimatte.github.io/): Creator and related instruments.
+
+## More sound design exercises
+
+- [GLORB · Browser](https://bassimatte.github.io/guides/glorb/)

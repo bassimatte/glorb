@@ -372,3 +372,7 @@ The public site keeps a private estimate of successful generation and download a
 ## License
 
 [MIT License](LICENSE) for Glorb's original software. Third-party dependencies and separately licensed materials retain their own license terms.
+
+## Listening guides and FAQs
+
+- [GLORB · Browser](https://bassimatte.github.io/guides/glorb/)
