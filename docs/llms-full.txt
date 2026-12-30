@@ -1,0 +1,106 @@
+# GLORB — browser sound generator
+
+[Open GLORB](https://bassimatte.github.io/glorb/) to create sound effects, musical patterns and ambient textures. Matteo Bassi built GLORB as a free, open-source instrument. The web player synthesizes audio on the listener’s device using procedural algorithms. It works without an account, installation, text prompt or remote audio generation service.
+
+## Getting started
+
+1. Choose a sound source and a playback mode.
+2. Adjust Energy for activity, Brightness for tone and Chaos for variation.
+3. Choose a duration and quality, then press Generate. Listen to the result and download the take you want to keep.
+4. To explore continuously, choose Live and move the controls while listening.
+
+A shared link restores the settings. Random choices can differ when a recipient generates a new take. Keep the WAV to preserve a specific recording.
+
+## Three ways to arrange sounds
+
+- Continuous spaces events organically. Try it for rain, animals and electronic textures.
+- Arp triggers eighth notes at a selected or random tempo. Changing tempo keeps the source. Editing scale, root or waveform selects Synth.
+- Groove uses five rhythmic patterns with accents and an adjustable tempo.
+
+## Practical examples
+
+### Make interface sounds for an app
+
+Choose UI Pack and Continuous. Download the ZIP for seven individual WAV files. Arp and Groove instead export a single sequence.
+
+### Create a retro game cue
+
+Choose Retro and Groove, set a short duration and try a faster tempo. Lower Chaos for a steadier result. For specific pitches, use Synth in Arp and choose a root, scale and square wave.
+
+### Design an underwater ambience
+
+Choose Underwater and Continuous. Start with low Energy and Brightness. Raise Energy gradually to bring in more events. Use Live to explore, then Generate a finite take to audition before downloading it.
+
+## The 28 sound sources
+
+- **Glorb** — abstract blip/bloop electronic tones
+- **Retro** — 8-bit chiptune square and pulse waves
+- **Nature** — rain, fire, insects, and forest textures
+- **Sci-Fi** — phasers, warp drives, and laser bursts
+- **Haptic** — tactile vibration pulses and clicks
+- **Radio** — AM/FM static, morse, and transmission artefacts
+- **UI Pack** — notification pings, confirm tones, and interface clicks
+- **Foley** — footsteps, paper, keys, and everyday impacts
+- **Underwater** — sonar pings, bubble trains, deep pressure tones
+- **Weather** — thunder, lightning crackle, rain intensity layers
+- **Bell** — marimba, tubular bells, and resonant metal strikes
+- **Bass** — deep sub-bass pulses and 808-style low-end hits
+- **Glitch** — buffer corruption, bit-crush artefacts, digital stutter
+- **Pinball** — flippers, bumpers, drain, and mechanical clicks
+- **Horror** — dissonant drones, breath, reversed tails, and tension builders
+- **Granular** — scattered grain clouds across noise and pitched sources
+- **Lo-Fi** — vinyl crackle, tape wow/flutter, degraded telephone bandwidth
+- **Modem** — DTMF tones, FSK handshake, connect screech
+- **Insects** — crickets, cicadas, grasshoppers, and water bugs
+- **Gamelan** — inharmonic metal bars, detuned pairs, gong resonance
+- **Glass** — brittle shards, singing rims, and crystalline resonances
+- **Clockwork** — ticks, ratchets, springs, and tiny mechanisms
+- **Creature** — imaginary chirps, calls, growls, and breath
+- **Cat** — meows, mewls, trills, purrs, and hisses
+- **Birds** — melodic peeps, whistles, trills, warbles, and calls
+- **Electricity** — arcs, transformer hum, relays, and rising charge
+- **Cave** — drips, stones, subterranean wind, and deep rumbles
+- **Synth** — dedicated triangle, saw, or square oscillator voice for Arp playback
+
+## Rendering and downloads
+
+The public player renders up to 120 seconds per take. Live runs until stopped or the page closes. Export WAV during Live creates a fresh render with the selected settings, duration and quality. It does not record knob movements. Loop playback does not guarantee seamless loop boundaries.
+
+| Quality | Stereo WAV format |
+| --- | --- |
+| Standard | 44.1 kHz, 16-bit PCM |
+| High | 44.1 kHz, 24-bit PCM |
+| Studio | 48 kHz, 24-bit PCM |
+| Float | 44.1 kHz, 32-bit floating point |
+
+Use a modern browser with JavaScript, Web Audio and Web Workers. Live also needs AudioWorklet over HTTPS or localhost. If Live is unavailable, try Generate. On memory-constrained devices, try shorter takes.
+
+## Implementation and privacy
+
+GitHub Pages serves static files. Web Workers synthesize audio locally. The public player uses Umami for aggregate usage statistics, including referrals from recognized AI assistants when available. GLORB does not upload generated audio for analytics. The repository includes an optional Python CLI and Flask server.
+
+## Sound recipes and audio examples
+
+- [Free game sound effect generator](https://bassimatte.github.io/glorb/game-sound-generator/) — Bumper rush and Clockwork gate
+- [8-bit sound generator](https://bassimatte.github.io/glorb/8-bit-sound-generator/) — Pixel sprint and Moonlit cartridge
+- [Ambient sound generator](https://bassimatte.github.io/glorb/ambient-sound-generator/) — Rain at dusk and Below the pier
+- [Sci-fi sound generator](https://bassimatte.github.io/glorb/sci-fi-sound-generator/) — Orbital bursts and Reactor pulse
+- [UI sound generator](https://bassimatte.github.io/glorb/ui-sound-generator/) — Seven interface cues and Tap sequence
+
+## Player guides
+
+- [Your first sound](https://bassimatte.github.io/glorb/getting-started/)
+- [Preset catalogue](https://bassimatte.github.io/glorb/presets/)
+- [How GLORB makes sound](https://bassimatte.github.io/glorb/technical/)
+- [Frequently asked questions](https://bassimatte.github.io/glorb/faq/)
+- [Software and audio rights](https://bassimatte.github.io/glorb/licensing/)
+
+## References
+
+- [Official player](https://bassimatte.github.io/glorb/)
+- [Sound examples on Freesound](https://freesound.org/people/bassimat/packs/45732/)
+- [Source, installation and CLI guide](https://github.com/bassimatte/glorb)
+- [MIT software license](https://github.com/bassimatte/glorb/blob/main/LICENSE)
+- [Matteo Bassi](https://bassimatte.github.io/)
+
+The MIT license covers GLORB’s original software. This guide makes no separate licensing claim about generated audio.

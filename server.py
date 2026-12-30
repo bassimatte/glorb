@@ -19,6 +19,7 @@ from flask_cors import CORS
 
 sys.path.insert(0, os.path.dirname(__file__))
 import main as bb
+from dev_preview import reporting_config
 
 app = Flask(__name__)
 CORS(app)  # allow GitHub Pages to call the hosted backend
@@ -129,7 +130,9 @@ def ping():
 
 @app.route("/")
 def index():
-    return render_template("index.html", max_duration=int(_MAX_DURATION))
+    cfg = reporting_config(os.getenv("RAILWAY_GIT_BRANCH") or os.getenv("GITHUB_BRANCH", ""),
+                           os.getenv("RAILWAY_GIT_COMMIT_SHA") or os.getenv("GITHUB_SHA", ""))
+    return render_template("index.html", max_duration=int(_MAX_DURATION), reporting=cfg)
 
 
 # Server-side duration cap for hosted deployments.

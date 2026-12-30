@@ -1,0 +1,31 @@
+# GLORB
+
+> GLORB is a free, open-source procedural sound generator and real-time browser synthesizer by Matteo Bassi. Create game effects, interface sounds and ambient textures locally, then download WAV audio. No account or installation is required.
+
+## Start here
+
+- [GLORB player](https://bassimatte.github.io/glorb/): Choose from 28 presets, select Continuous, Arp or Groove, and press Generate.
+- [Complete player guide](https://bassimatte.github.io/glorb/llms-full.txt): Presets, controls, practical examples, browser requirements and export limits.
+- [Sound examples on Freesound](https://freesound.org/people/bassimat/packs/45732/): Listen to a selection of sounds.
+
+## Sound recipes and audio examples
+
+- [Free game sound effect generator](https://bassimatte.github.io/glorb/game-sound-generator/) — Bumper rush and Clockwork gate
+- [8-bit sound generator](https://bassimatte.github.io/glorb/8-bit-sound-generator/) — Pixel sprint and Moonlit cartridge
+- [Ambient sound generator](https://bassimatte.github.io/glorb/ambient-sound-generator/) — Rain at dusk and Below the pier
+- [Sci-fi sound generator](https://bassimatte.github.io/glorb/sci-fi-sound-generator/) — Orbital bursts and Reactor pulse
+- [UI sound generator](https://bassimatte.github.io/glorb/ui-sound-generator/) — Seven interface cues and Tap sequence
+
+## Player guides
+
+- [Your first sound](https://bassimatte.github.io/glorb/getting-started/)
+- [Preset catalogue](https://bassimatte.github.io/glorb/presets/)
+- [How GLORB makes sound](https://bassimatte.github.io/glorb/technical/)
+- [Frequently asked questions](https://bassimatte.github.io/glorb/faq/)
+- [Software and audio rights](https://bassimatte.github.io/glorb/licensing/)
+
+## Project
+
+- [Source and README](https://github.com/bassimatte/glorb): Browser engine, optional Python tools and local setup.
+- [Software license](https://github.com/bassimatte/glorb/blob/main/LICENSE): MIT terms for the original code.
+- [Matteo Bassi](https://bassimatte.github.io/): Creator and related instruments.

@@ -1,10 +1,28 @@
 # GLORB
 
-**Generative Sound Synthesiser** by Matteo Bassi. Every render is unique — no samples, no loops, pure mathematics.
+**GLORB** is a free, open-source procedural sound generator and real-time browser synthesizer by Matteo Bassi. Make game sound effects, interface tones and ambient textures with 28 presets, then export WAV files. Audio is synthesized on your device. No account or installation is required.
 
-🌐 **Live:** https://bassimatte.github.io/glorb/
+[Open GLORB](https://bassimatte.github.io/glorb/) · [Player guide](docs/llms-full.txt) · [Short overview](docs/llms.txt) · [Sound examples](https://freesound.org/people/bassimat/packs/45732/)
+
+For a quick start, try **Retro** with **Groove** for a game cue or **Underwater** with **Continuous** for ambience. Press **Generate** to audition a take. Save the WAV to keep that exact sound. Share links carry settings and can produce different variations.
 
 ---
+
+## Sound recipes and audio examples
+
+- [Free game sound effect generator](https://bassimatte.github.io/glorb/game-sound-generator/) — Bumper rush and Clockwork gate
+- [8-bit sound generator](https://bassimatte.github.io/glorb/8-bit-sound-generator/) — Pixel sprint and Moonlit cartridge
+- [Ambient sound generator](https://bassimatte.github.io/glorb/ambient-sound-generator/) — Rain at dusk and Below the pier
+- [Sci-fi sound generator](https://bassimatte.github.io/glorb/sci-fi-sound-generator/) — Orbital bursts and Reactor pulse
+- [UI sound generator](https://bassimatte.github.io/glorb/ui-sound-generator/) — Seven interface cues and Tap sequence
+
+## Player guides
+
+- [Your first sound](https://bassimatte.github.io/glorb/getting-started/)
+- [Preset catalogue](https://bassimatte.github.io/glorb/presets/)
+- [How GLORB makes sound](https://bassimatte.github.io/glorb/technical/)
+- [Frequently asked questions](https://bassimatte.github.io/glorb/faq/)
+- [Software and audio rights](https://bassimatte.github.io/glorb/licensing/)
 
 ## What you hear
 
@@ -105,6 +123,10 @@ render audio. Press **Generate** to create a new full-quality take, then
 
 ## Web interface
 
+For the same browser player as GitHub Pages, run `python -m http.server 8080 --directory docs` and open [localhost:8080](http://localhost:8080/).
+
+### Optional Flask server
+
 ```bash
 pip install -r requirements-server.txt
 python server.py
@@ -112,7 +134,7 @@ python server.py
 
 Open **http://localhost:5000**
 
-Features: independent playback-mode and preset selection, extended Arp and Groove controls, 6 colour themes, live waveform, 7 audio-reactive background visualisers (Dots, Wave, Particles, Rings, Matrix, Blobs, None), loop playback, WAV download, and shareable URLs that preserve the complete configuration.
+Features: independent playback-mode and preset selection, extended Arp and Groove controls, 6 colour themes, live waveform, 7 audio-reactive background visualisers (Dots, Wave, Particles, Rings, Matrix, Blobs, None), loop playback, WAV download, and shareable URLs that preserve player settings.
 
 ---
 
@@ -203,9 +225,10 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
 
 ## Deployment
 
-- **GitHub Pages** serves the entire `docs/` directory, including `engine/`.
-  This branch needs no backend for the static player. See the [migration plan](MIGRATION.md).
-- **Current production API** on Railway uses Flask + gunicorn via Docker — `https://glorb-production.up.railway.app/`
+The [public player](https://bassimatte.github.io/glorb/) runs from the static `docs/` directory on GitHub Pages. It uses no remote audio API. The web duration limit is 120 seconds. See [discovery and release checks](DISCOVERY.md) for metadata, crawler access and referral reporting.
+
+### Optional Python hosting
+
 - The hosted duration limit defaults to 120 seconds when `RAILWAY_PROJECT_ID`
   is present and 300 seconds locally. `GLORB_MAX_DURATION` overrides either
   default. The Flask slider follows the backend limit. GitHub Pages allows 120 seconds.
@@ -213,7 +236,44 @@ pip install numpy sounddevice soundfile scipy flask flask-cors
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
-### Live playback (development)
+### Development error reporting
+
+GLORB uses the same opt-in development policy as MANTICE. The public
+GitHub Pages player never loads Sentry. For a development session, use a
+separate JavaScript project in Sentry and enable IP address scrubbing.
+Set `GLORB_SENTRY_DSN` to its **public browser DSN** in the server
+environment. Never supply an auth token, a DSN containing a secret or
+another application's project key.
+
+- For the static player, run `python dev_preview.py` from the dev checkout
+  and open http://127.0.0.1:3000/. Use `PORT` to change the port. The
+  preview reads the actual Git branch and commit. A plain file server
+  leaves reporting off.
+- For Flask, supply `GITHUB_BRANCH=dev` and `GITHUB_SHA` with the deployed
+  commit. Railway's Git branch and SHA take precedence when available.
+  Reporting requires a valid dev configuration. Unset the DSN and restart
+  to turn it off.
+
+The SDK is integrity-pinned. Do Not Track and Global Privacy Control disable
+both automatic reporting and **Settings → Report a problem**. The first 12
+non-cancellation errors per page can include a workflow category, release,
+error type, first-party source locations, up to four recent action names,
+playback mode, Live state and quality. Reports exclude raw messages, audio,
+preset names, shared URLs and user identifiers. No replay or tracing runs.
+Sentry receives normal browser network metadata. A manual report sends the
+description the user chooses to submit. Failed submissions retain the text
+for retry.
+
+Run the browser checks with Playwright and Chromium. Tests intercept the
+SDK and all event deliveries, including a failed submission and retry.
+
+```sh
+curl -fsSL https://browser.sentry-cdn.com/9.47.0/bundle.min.js -o /tmp/glorb-sentry.js
+python tests/check_reporting.py /tmp/glorb-sentry.js
+python -m unittest test_reporting
+```
+
+### Live playback
 
 Open the player over HTTPS or localhost and choose **Live**. Audio runs
 until you stop it or leave the page. Adjust Energy, Brightness and Chaos
@@ -240,7 +300,7 @@ Run `node tests/check_stream.cjs` for all 84 live combinations and
 restart and unavailable-worklet handling. Pass a running local Flask URL
 with a trailing slash to the latter to test the Flask player.
 
-### Browser synthesis (development)
+### Browser synthesis
 
 Both web players render all 28 presets locally in Continuous, Arp and Groove.
 Serve `docs/` over HTTP with `python -m http.server 8080 --directory docs`
@@ -266,7 +326,7 @@ with Playwright and Chromium to check offline generation and WAV formats.
 Run `node tests/check_advanced.cjs` to check weighted voice selections at
 preview and export sample rates and verify sequencer timing.
 
-### On-demand startup
+### Optional Python API startup
 
 `railway.json` configures one replica, Serverless sleep and restart on failure.
 Use the GitHub Pages URL for the public UI. Opening the Flask URL directly
@@ -286,7 +346,7 @@ The browser's `glorb-server-ready` performance measure records readiness latency
 including retries, excluding synthesis. Run `python tests/check_wakeup.py`
 with Playwright and Chromium for the offline browser regression check.
 
-### Backend memory controls
+### Optional Python server memory controls
 
 | Environment variable | Default | Effect |
 |---|---|---|
@@ -303,7 +363,7 @@ close, not at peak. Compare these readings with Railway's whole-service memory g
 
 ## Privacy and analytics
 
-The canonical GitHub Pages site uses cookieless [Umami](https://umami.is/) analytics for anonymous, aggregate product statistics. Tracking is restricted to `bassimatte.github.io/glorb`, respects Do Not Track, excludes URL queries and fragments, and is not loaded by local installations, forks, previews, or the Railway backend. It measures generation attempts and outcomes, playback, ten-second listening engagement, downloads, sharing, and interactions with the optional support request. Custom events use the `glorb_` prefix and the `glorb` tracker tag. No knob values, URLs, filenames, audio, exact error messages, or support-usage units are sent.
+The canonical GitHub Pages site uses cookieless [Umami](https://umami.is/) analytics for anonymous, aggregate product statistics. Tracking is restricted to `bassimatte.github.io/glorb`, respects Do Not Track, excludes URL queries and fragments, and is not loaded by local installations, forks, previews, or the optional Flask server. It measures generation attempts and outcomes, playback, ten-second listening engagement, downloads, sharing, and interactions with the optional support request. Custom events use the `glorb_` prefix and the `glorb` tracker tag. On Pages, the tracker strips referrer paths and records a predefined source label for recognized AI referrals. No knob values, URL queries, filenames, audio, exact error messages, or support-usage units are sent.
 
 The public site keeps a private estimate of successful generation and download activity in the browser's `localStorage`. After substantial use it may display a voluntary support request at a natural pause. The request appears at most twice per rolling year, can be postponed for at least 14 days, and includes a permanent opt-out. This local estimate never leaves the browser and never affects access to GLORB.
 
