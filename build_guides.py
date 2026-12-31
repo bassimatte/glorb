@@ -93,7 +93,7 @@ FAQ = {
         ('Why can’t I hear anything?', 'Turn down your volume first, tap Generate and check the tab mute setting and output device. Try a short Standard render in a current browser.'),
         ('Why is Live unavailable?', 'Live requires AudioWorklet and a secure context such as HTTPS or localhost. Try Generate if Live is unavailable.'),
         ('What if a long export fails?', 'Try a shorter duration and Standard quality. Close other memory-intensive tabs before trying again.'),
-        ('Is my audio uploaded?', 'The public player generates and exports audio locally. Umami measures aggregate usage. Sentry receives error categories, app code locations, version and broad playback settings. Neither receives your audio. Settings → Report a problem sends your description to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.'),
+        ('Is my audio uploaded?', 'The public player generates and exports audio locally. Umami measures aggregate usage. Sentry receives error categories, app code locations, version and broad playback settings. Sentry may infer approximate location from the connection. Neither receives your audio. Settings → Report a problem sends your description to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.'),
     ],
     'Licensing': [
         ('Is GLORB open source?', 'Yes. GLORB’s original software is MIT licensed. The Bassimat licensing standard explicitly preserves this choice.'),

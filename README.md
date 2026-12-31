@@ -264,7 +264,7 @@ non-cancellation errors per page can include a workflow category, release,
 error type, first-party source locations, up to four recent action names,
 playback mode, Live state and quality. Reports exclude raw messages, audio,
 preset names, shared URLs and user identifiers. No replay or tracing runs.
-Sentry receives normal browser network metadata. A manual report sends the
+Sentry receives normal browser network metadata and may derive approximate location before IP scrubbing. A manual report sends the
 description the user chooses to submit. Failed submissions retain the text
 for retry.
 

@@ -82,6 +82,7 @@ def check():
             for e in auto:
                 assert e['release']=='glorb@abcdef123' and e['environment']==('production' if mode=='production' else 'dev')
                 assert not {'user','request','breadcrumbs'} & e.keys()
+                assert 'stacktrace' not in e['exception']['values'][0] or e['exception']['values'][0]['stacktrace']['frames']
             page.click('#float-gear')
             page.click('#btn-problem')
             field = page.locator('#problem-dialog textarea')

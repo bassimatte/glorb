@@ -1111,7 +1111,7 @@
     <p>Click the <strong>🔗</strong> button to copy a shareable link. The URL preserves the playback mode, preset, playback-specific controls, knobs, duration, quality, theme, and background.</p>
 
     <h3>Privacy</h3>
-    <p>On this site, Sentry receives error categories, app code locations, version and broad playback settings. Automatic reports exclude audio, raw messages and shared links. If you choose Report a problem, Sentry also receives your description. Do Not Track and Global Privacy Control disable reporting.</p>
+    <p>On this site, Sentry receives error categories, app code locations, version and broad playback settings. Sentry may infer approximate location from the connection. Automatic reports exclude audio, raw messages and shared links. If you choose Report a problem, Sentry also receives your description. Do Not Track and Global Privacy Control disable reporting.</p>
     <p>The public Glorb website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It counts visits from recognized AI assistants when the browser supplies a referrer. Only the referring origin and a predefined assistant label are used for attribution. It records generation attempts and outcomes, playback, ten-second listening engagement, downloads, sharing, and interactions with the optional support request so the project can be improved. Glorb does not send knob values, referrer paths, URL queries, filenames, audio, exact error messages, or its private support-usage estimate. Analytics is disabled for local installations, repository forks, preview deployments, and self-hosted servers.</p>
 
     <h3>Offline / Terminal</h3>
@@ -1213,7 +1213,7 @@ python main.py --list                 # list playback modes and presets</pre>
   <div class="wu-sub">Starting the audio engine. This may take a few seconds.</div>
 </div>
 
-<script data-glorb-monitor src="./engine/monitor.js?v=2"></script>
+<script data-glorb-monitor src="./engine/monitor.js?v=3"></script>
 <script src="./engine/router.js"></script>
 <script>
   // Leave empty for browser-only hosting. Set at build time to opt into Python fallback.

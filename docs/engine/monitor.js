@@ -142,7 +142,7 @@
             ? exception.type : 'Error';
           return {event_id:event.event_id, timestamp:event.timestamp, platform:'javascript',
             release, environment, tags:event.tags,
-            exception:{values:[{type, value:event.tags.workflow, stacktrace:{frames}}]}};
+            exception:{values:[{type, value:event.tags.workflow, ...(frames.length ? {stacktrace:{frames}} : {})}]}};
         },
       });
       send = (error, tags) => sdk.captureException(error, {tags});
