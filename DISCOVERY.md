@@ -23,6 +23,12 @@ Filter by the `glorb` tag and the `glorb_ai_referral` event, then group by `sour
 
 The event uses an exact hostname allowlist. It never uses query or fragment hints. The Pages tracker reduces referrers to their origin, omits page queries and fragments and skips loading under Do Not Track or Global Privacy Control. Self-hosted and development copies do not track visits.
 
+### Generation and support reports
+
+Both `glorb_generation_started` and `glorb_generation_completed` retain the preset and store the three other dimensions in `settings`, in playback/duration/quality order. For example, `arp/short/high` is an arpeggiated short generation at high quality. Split by slash to compare with the three historical properties. Attempts, completions, failures and playback remain separate.
+
+Count prompt clicks with `glorb_support_link_opened` filtered to `source=prompt` across all dates. The redundant `glorb_support_action` with `action=opened` is retired. Other prompt actions are unchanged. Run `node --test test_umami_payloads.mjs` for offline checks.
+
 ## Editing the knowledge base
 
 Edit the guide text in `build_guides.py`. The catalogue takes its preset names and descriptions from `docs/index.html`. Run `python build_guides.py` and commit the generated pages in `docs/` with the source. GitHub Pages serves them directly. Search is optional, and the complete catalogue and FAQ remain in the HTML without JavaScript.

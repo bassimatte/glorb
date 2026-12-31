@@ -1263,6 +1263,16 @@ python main.py --list                 # list playback modes and presets</pre>
       const value = String(properties[key] ?? '');
       if (allowed.includes(value)) props[key] = value;
     });
+    // A prompt click already has a support_link_opened event. Keep the monitor action above.
+    if (eventName === 'support_action' && props.action === 'opened') return false;
+    // Pack only validated settings. Preserve partial reports if a field is missing.
+    if ((eventName === 'generation_started' || eventName === 'generation_completed') &&
+        props.playback && props.duration && props.quality) {
+      props.settings = [props.playback, props.duration, props.quality].join('/');
+      delete props.playback;
+      delete props.duration;
+      delete props.quality;
+    }
     if (!sendAnalyticsEvent(eventName, props) && pendingAnalyticsEvents.length < 20) {
       pendingAnalyticsEvents.push({ eventName, properties: props });
     }
