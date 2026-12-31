@@ -236,11 +236,15 @@ The [public player](https://bassimatte.github.io/glorb/) runs from the static `d
   `preview: true` on `POST /generate` overrides duration and quality. The
   engine synthesizes at 44.1 kHz and downsamples with an anti-aliasing filter.
 
-### Development error reporting
+### Error reporting
 
-GLORB uses the same opt-in development policy as MANTICE. The public
-GitHub Pages player never loads Sentry. For a development session, use a
-separate JavaScript project in Sentry and enable IP address scrubbing.
+The official GitHub Pages player at https://bassimatte.github.io/glorb/
+(including index.html) reports to matteo-bassi/glorb in the production
+environment using its public browser DSN. Embedded copies on other hosts
+and unconfigured previews stay off. Automatic reports use the displayed
+commit when available and glorb@pages during startup or offline.
+
+For optional dev reporting, enable IP scrubbing in the target project.
 Set `GLORB_SENTRY_DSN` to its **public browser DSN** in the server
 environment. Never supply an auth token, a DSN containing a secret or
 another application's project key.

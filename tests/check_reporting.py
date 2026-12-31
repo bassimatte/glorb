@@ -16,17 +16,21 @@ def check():
     handler = partial(SimpleHTTPRequestHandler, directory=str(docs))
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        root = f'http://127.0.0.1:{server.server_port}/'
+        local = f'http://127.0.0.1:{server.server_port}/'
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        for mode in ('off','main','dnt','gpc','blocked','enabled'):
+        for mode in ('off','main','dnt','gpc','blocked','enabled','production','prod-dnt','prod-gpc','other','copy'):
+            root = {'other':'https://bassimatte.github.io/other/',
+                    'copy':'https://example.org/glorb/'}.get(mode,
+                    'https://bassimatte.github.io/glorb/' if mode.startswith('prod') else local)
+            enabled = mode in ('enabled','production')
             page = browser.new_page()
             page.set_default_timeout(7000)
             events, loads = [], []
-            if mode in ('dnt','gpc'):
-                prop = 'doNotTrack' if mode == 'dnt' else 'globalPrivacyControl'
+            if mode.endswith(('dnt','gpc')):
+                prop = 'doNotTrack' if mode.endswith('dnt') else 'globalPrivacyControl'
                 page.add_init_script("Object.defineProperty(navigator, '"+prop+"', {value:'1'})")
             html = (docs/'index.html').read_text()
-            if mode != 'off':
+            if root == local and mode != 'off':
                 branch = 'main' if mode == 'main' else 'dev'
                 html = html.replace('data-glorb-monitor',
                                     f'data-branch="{branch}" data-sha="abcdef123" data-dsn="{dsn}"')
@@ -44,7 +48,11 @@ def check():
                     if mode == 'blocked':
                         return r.abort()
                     return r.fulfill(body=sdk,headers=cors,content_type='application/javascript')
-                if url.startswith('https://o1.ingest.sentry.io/'):
+                if url.startswith('https://api.github.com/'):
+                    return r.fulfill(json={'sha':'abcdef123'},headers=cors)
+                if '.ingest.' in url:
+                    if mode == 'production':
+                        assert '/api/4512633157517392/envelope/' in url
                     assert 'referer' not in req.headers
                     if req.method == 'POST':
                         events.append(req.post_data)
@@ -53,7 +61,7 @@ def check():
 
             page.route('**/*',route)
             page.goto(root+'?privateToken=secret-name#m=clockwork')
-            if mode == 'enabled':
+            if enabled:
                 page.wait_for_selector('#btn-problem',state='attached')
             page.evaluate("""() => {
               window.glorbMonitor?.report('export', new DOMException('secret-name','AbortError'));
@@ -62,8 +70,8 @@ def check():
               Promise.reject(new Error('secret-name'));
             }""")
             page.wait_for_timeout(300)
-            assert len(loads) == int(mode in ('blocked','enabled')), mode
-            if mode != 'enabled':
+            assert len(loads) == int(enabled or mode == 'blocked'), mode
+            if not enabled:
                 assert not events and not page.locator('#btn-problem').count()
                 page.close()
                 continue
@@ -72,7 +80,7 @@ def check():
             auto = [json.loads(e.split('\n')[2]) for e in events]
             assert {e['tags']['workflow'] for e in auto} == {'uncaught','rejection','export'}
             for e in auto:
-                assert e['release']=='glorb@abcdef123' and e['environment']=='dev'
+                assert e['release']=='glorb@abcdef123' and e['environment']==('production' if mode=='production' else 'dev')
                 assert not {'user','request','breadcrumbs'} & e.keys()
             page.click('#float-gear')
             page.click('#btn-problem')
@@ -92,6 +100,17 @@ def check():
             assert json.loads(events[4].split('\n')[2])['contexts']['feedback']['message']=='Test problem'
             assert page.inner_text('#app-version-link') == 'abcdef1'
             page.click('#problem-dialog [type=button]')
+            if mode == 'production':
+                # Chromium fetches AudioWorklet modules outside Playwright routing.
+                # Exercise the deployed path filter without relying on a live server.
+                page.evaluate("glorbMonitor.report('worker', null)")
+                page.evaluate('Sentry.flush(3000)')
+                frames = json.loads(events[-1].split('\n')[2])['exception']['values'][0]['stacktrace']['frames']
+                assert any(f['filename']=='/glorb/engine/monitor.js' for f in frames)
+                assert not any(token in event for event in events
+                               for token in ('privateToken','secret-name','clockwork','breadcrumbs'))
+                page.close()
+                continue
             page.click('#btn-live')
             page.wait_for_function('live && isPlaying')
             page.evaluate("() => { glorbEngine.exportFile = async () => { throw Error('secret-name') } }")

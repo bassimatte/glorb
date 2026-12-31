@@ -1,10 +1,18 @@
-// Configuration comes from the development server, never the URL or storage.
+// Only the canonical player can use the public GLORB browser key.
 (() => {
-  const {branch, sha, dsn} = document.currentScript.dataset;
-  if (branch !== 'dev' || location.hostname === 'bassimatte.github.io' ||
-      !/^[a-f0-9]{7,40}$/.test(sha || '') ||
-      !/^https:\/\/[a-f0-9]{32}@o\d+\.ingest(?:\.[a-z0-9-]+)?\.sentry\.io\/\d+$/.test(dsn || '') ||
-      navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  const {branch, sha, dsn: devDsn} = document.currentScript.dataset;
+  const production = location.origin === 'https://bassimatte.github.io' &&
+    ['/glorb/', '/glorb/index.html'].includes(location.pathname);
+  const dev = location.hostname !== 'bassimatte.github.io' && branch === 'dev' &&
+    /^[a-f0-9]{7,40}$/.test(sha || '') &&
+    /^https:\/\/[a-f0-9]{32}@o\d+\.ingest(?:\.[a-z0-9-]+)?\.sentry\.io\/\d+$/.test(devDsn || '');
+  if ((!production && !dev) || navigator.doNotTrack === '1' ||
+      window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+
+  const environment = production ? 'production' : 'dev';
+  const dsn = production
+    ? 'https://1d9a6f395e92dec079051a0ca297979e@o4512627276316672.ingest.de.sentry.io/4512633157517392'
+    : devDsn;
 
   const pending = [], actions = [];
   let send, count = 0;
@@ -107,26 +115,33 @@
     try {
       const sdk = window.Sentry;
       sdk.init({
-        dsn, environment:'dev', release:'glorb@' + sha,
+        dsn, environment, release:production ? 'glorb@pages' : 'glorb@' + sha,
         defaultIntegrations:false, sendDefaultPii:false, sendClientReports:false,
         transportOptions:{fetchOptions:{referrerPolicy:'no-referrer', credentials:'omit'}},
         beforeSend(event) {
           const exception = event.exception?.values?.[0];
           if (!exception) return null;
           // Rebuild frames to exclude query strings, local files and function arguments.
+          let release = event.release;
+          if (production) {
+            const version = document.getElementById('app-version-link')?.dataset.sha;
+            if (/^[a-f0-9]{7,40}$/.test(version)) release = 'glorb@' + version;
+          }
           const frames = [];
           for (const f of exception.stacktrace?.frames || []) {
             if (!f.filename) continue;
             let url;
             try { url = new URL(f.filename, location.origin); } catch { continue; }
-            if (url.origin !== location.origin ||
-                !/^\/(?:index\.html|engine\/(?:advanced|environment|live|live-processor|live-worker|monitor|organic|presets|router|sequencer|worker|zip)\.js)?$/.test(url.pathname)) continue;
+            if (url.origin !== location.origin) continue;
+            const path = production ? url.pathname.replace(/^\/glorb\//, '/') : url.pathname;
+            if ((production && !url.pathname.startsWith('/glorb/')) ||
+                !/^\/(?:index\.html|engine\/(?:advanced|environment|live|live-processor|live-worker|monitor|organic|presets|router|sequencer|worker|zip)\.js)?$/.test(path)) continue;
             frames.push({filename:url.pathname, lineno:f.lineno, colno:f.colno, in_app:true});
           }
           const type = /^(Type|Range|Syntax|Reference|URI|Eval)?Error$/.test(exception.type)
             ? exception.type : 'Error';
           return {event_id:event.event_id, timestamp:event.timestamp, platform:'javascript',
-            release:event.release, environment:'dev', tags:event.tags,
+            release, environment, tags:event.tags,
             exception:{values:[{type, value:event.tags.workflow, stacktrace:{frames}}]}};
         },
       });
