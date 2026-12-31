@@ -60,7 +60,7 @@ class SupportPromptTests(unittest.TestCase):
         for html in self.pages:
             self.assertIn('role="dialog" aria-modal="true"', html)
             self.assertIn('id="support-close" aria-label="Close support request"', html)
-            self.assertIn('id="support-later">Not now</button>', html)
+            self.assertIn('id="support-later">Maybe later</button>', html)
             self.assertIn('id="support-optout">Don’t ask again</button>', html)
             self.assertIn("if (isPlaying || document.getElementById('btn-generate')?.disabled) return;", html)
             self.assertIn("maybeShowSupportPrompt('listening');", html)
