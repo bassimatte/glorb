@@ -4,17 +4,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · bassimat</title>
+<title>{page_title} · bassimat</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{url}">
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{title}">
+<meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{description}">
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="/app/globals.css">
 <link rel="stylesheet" href="/guides/library.css?v=site-header">
-<link rel="stylesheet" href="/guides/faq.css">
+<link rel="stylesheet" href="{stylesheet}">
 <link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
 <script type="application/ld+json">{schema}</script>
 <script src="/public/home-navigation.js?v=site-header" defer></script>
@@ -41,27 +41,27 @@
     </nav>
   </details>
   <div class="language-switcher" aria-label="Language selection">
-    <a href="../faq/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <a href="../{slug}/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
     <i aria-hidden="true">/</i>
     <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
   </div>
 </header>
 <div class="guide-library">
 <main id="main">
-<small>Browser instrument</small>
+<small>{category}</small>
 <h1>{title}</h1>
 <p class="lead">{description}</p>
 <nav aria-label="Resources">
   <a class="button button-primary" href="../">Play online</a>
   <a href="/guides/glorb/">Read the guide</a>
-  <a href="../getting-started/">Getting started</a>
+  {resource}
 </nav>
 {body}
 <h2>Sound recipes</h2>
 <nav aria-label="Sound recipes">{recipes}</nav>
 <h2>More help</h2>
 <nav aria-label="More help">
-  <a href="/guides/glorb/">GLORB guide →</a>
+  {extra}<a href="/guides/glorb/">GLORB guide →</a>
   <a href="../licensing/">Licence</a>
   <a href="../presets/">Presets</a>
   <a href="../technical/">Engine</a>

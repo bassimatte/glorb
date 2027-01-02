@@ -4,17 +4,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preset catalogue | GLORB</title>
-<meta name="description" content="Search all 28 GLORB sound sources by name or texture. Choose one to open the player with that source selected.">
+<title>Preset catalogue | GLORB · bassimat</title>
+<meta name="description" content="Search the 28 presets by name or sound. Try “rain” or “glass”, then choose a preset to open it in GLORB.">
 <link rel="canonical" href="https://bassimatte.github.io/glorb/presets/">
+<meta property="og:url" content="https://bassimatte.github.io/glorb/presets/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Preset catalogue | GLORB">
+<meta property="og:description" content="Search the 28 presets by name or sound. Try “rain” or “glass”, then choose a preset to open it in GLORB.">
 <link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
 <link rel="stylesheet" href="../guides.css">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Preset catalogue | GLORB",
   "url": "https://bassimatte.github.io/glorb/presets/",
-  "description": "Search all 28 GLORB sound sources by name or texture. Choose one to open the player with that source selected.",
+  "description": "Search the 28 presets by name or sound. Try “rain” or “glass”, then choose a preset to open it in GLORB.",
   "about": {
     "@id": "https://bassimatte.github.io/glorb/#application"
   },
@@ -192,14 +199,45 @@
     ]
   }
 }</script>
+<script src="/public/home-navigation.js?v=site-header" defer></script>
 </head>
 <body>
-<header><a class="brand" href="../"><img src="../favicon.svg" width="36" height="36" alt="">GLORB</a>
-<a href="../">Open player ↗</a></header>
-<nav aria-label="Guides"><a href="../getting-started/">Start</a> <a href="../presets/" aria-current="page">Presets</a> <a href="../technical/">Engine</a> <a href="../faq/">FAQ</a> <a href="../licensing/">Licensing</a></nav>
-<main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="../presets/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+<small>GLORB / Browser instrument</small>
 <h1>Preset catalogue</h1>
-<p class="intro">Search all 28 GLORB sound sources by name or texture. Choose one to open the player with that source selected.</p>
+<p class="lead">Search the 28 presets by name or sound. Try “rain” or “glass”, then choose a preset to open it in GLORB.</p>
+<nav aria-label="Resources">
+  <a class="button button-primary" href="../">Play online</a>
+  <a href="/guides/glorb/">Read the guide</a>
+  <a href="../faq/">FAQ</a>
+</nav>
 <div id="filter" hidden>
 <label for="query">Find a sound</label>
 <input id="query" type="search" placeholder="Try rain, sonar or glass" autocomplete="off">
@@ -247,8 +285,28 @@
   document.getElementById('filter').hidden = false;
   filter();
 </script>
-<aside><h2>Sound recipes</h2><nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a> <a href="../8-bit-sound-generator/">8-bit</a> <a href="../ambient-sound-generator/">Ambient</a> <a href="../sci-fi-sound-generator/">Sci-fi</a> <a href="../ui-sound-generator/">Interface</a></nav></aside>
+<h2>Sound recipes</h2>
+<nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a>
+<a href="../sci-fi-sound-generator/">Sci-fi</a>
+<a href="../8-bit-sound-generator/">8-bit</a>
+<a href="../ambient-sound-generator/">Ambient</a>
+<a href="../ui-sound-generator/">Interface</a></nav>
+<h2>More help</h2>
+<nav aria-label="More help">
+  <a href="../getting-started/">Getting started</a>
+  <a href="/guides/glorb/">GLORB guide →</a>
+  <a href="../licensing/">Licence</a>
+  <a href="../presets/">Presets</a>
+  <a href="../technical/">Engine</a>
+  <a href="https://github.com/bassimatte/glorb">Source on GitHub</a>
+</nav>
+<h2>Other instruments</h2>
+<nav aria-label="Other instruments">
+  <a class="button button-primary" href="/guides/maresono/">Maresono · Browser</a>
+  <a href="/guides/emberfield-vst3/">Emberfield VST3</a>
+</nav>
 </main>
-<footer><a href="../">← Back to GLORB</a><a href="https://github.com/bassimatte/glorb">Source on GitHub ↗</a></footer>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>

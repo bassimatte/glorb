@@ -4,37 +4,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your first sound | GLORB</title>
-<meta name="description" content="Make a retro game cue, adjust its character and save a WAV in GLORB. All you need is a modern browser.">
+<title>Your first sound | GLORB · bassimat</title>
+<meta name="description" content="Make a three-second game sound in your browser. Change one setting, listen again and save the version you like.">
 <link rel="canonical" href="https://bassimatte.github.io/glorb/getting-started/">
+<meta property="og:url" content="https://bassimatte.github.io/glorb/getting-started/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your first sound | GLORB">
+<meta property="og:description" content="Make a three-second game sound in your browser. Change one setting, listen again and save the version you like.">
 <link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
 <link rel="stylesheet" href="../guides.css">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Your first sound | GLORB",
   "url": "https://bassimatte.github.io/glorb/getting-started/",
-  "description": "Make a retro game cue, adjust its character and save a WAV in GLORB. All you need is a modern browser.",
+  "description": "Make a three-second game sound in your browser. Change one setting, listen again and save the version you like.",
   "about": {
     "@id": "https://bassimatte.github.io/glorb/#application"
   }
 }</script>
+<script src="/public/home-navigation.js?v=site-header" defer></script>
 </head>
 <body>
-<header><a class="brand" href="../"><img src="../favicon.svg" width="36" height="36" alt="">GLORB</a>
-<a href="../">Open player ↗</a></header>
-<nav aria-label="Guides"><a href="../getting-started/" aria-current="page">Start</a> <a href="../presets/">Presets</a> <a href="../technical/">Engine</a> <a href="../faq/">FAQ</a> <a href="../licensing/">Licensing</a></nav>
-<main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="../getting-started/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+<small>GLORB / Browser instrument</small>
 <h1>Your first sound</h1>
-<p class="intro">Make a retro game cue, adjust its character and save a WAV in GLORB. All you need is a modern browser.</p>
+<p class="lead">Make a three-second game sound in your browser. Change one setting, listen again and save the version you like.</p>
+<nav aria-label="Resources">
+  <a class="button button-primary" href="../">Play online</a>
+  <a href="/guides/glorb/">Read the guide</a>
+  <a href="../faq/">FAQ</a>
+</nav>
 
-<a class="cta" href="../#m=retro&amp;playback=groove&amp;d=3">Open Retro in Groove →</a>
-<h2>01 · Set up a short cue</h2>
-<p>The link selects <strong>Retro</strong>, <strong>Groove</strong> and three seconds. From a blank player, choose those settings yourself. Start with a low listening volume. Press <strong>Generate</strong> to hear the result. The take repeats until you press <strong>Stop</strong>.</p>
-<h2>02 · Shape the sound</h2>
-<p>Change one control at a time and listen. For a busy arcade pickup, increase <strong>Energy</strong> to pack events closer together. Raise <strong>Brightness</strong> for a sharper edge. Lower <strong>Chaos</strong> for less variation. Generate another take when you’re ready.</p>
-<h2>03 · Keep the take</h2>
-<p>Use <strong>Save</strong> to download the WAV before generating another variation. Import it into an audio editor to trim the cue. The share button copies settings, so send the WAV itself when someone needs to hear exactly what you heard.</p>
+<a class="cta button button-primary" href="../#m=retro&amp;playback=groove&amp;d=3">Open Retro in Groove →</a>
+<h2>Start with Retro</h2>
+<p>Open the link above or choose <strong>Retro</strong>, <strong>Groove</strong> and <strong>3 s</strong> yourself. Turn the volume down and press <strong>Generate</strong>. The sound repeats until you press <strong>Stop</strong>.</p>
+<h2>Change one setting</h2>
+<p>Raise <strong>Energy</strong> and press <strong>Generate</strong> again. Listen for shorter gaps between sounds. Try <strong>Brightness</strong> for a sharper sound or lower <strong>Chaos</strong> for a steadier pattern.</p>
+<h2>Save the sound</h2>
+<p>Press <strong>Save</strong> before generating another take. The share link only copies the settings. Send the WAV if you want someone to hear the exact sound you made.</p>
 <h2>Try a different direction</h2>
 <ul>
 <li><a href="../#m=underwater&amp;playback=continuous&amp;e=20&amp;b=25&amp;d=15">Underwater ambience</a> starts with sparse events and a darker tone. Press Live and slowly increase Energy. Live export creates a fresh take.</li>
@@ -42,8 +80,28 @@
 <li><a href="../#m=ui-pack&amp;playback=continuous">Interface sounds</a> gives you seven individual WAVs. Generate and choose ZIP.</li>
 </ul>
 
-<aside><h2>Sound recipes</h2><nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a> <a href="../8-bit-sound-generator/">8-bit</a> <a href="../ambient-sound-generator/">Ambient</a> <a href="../sci-fi-sound-generator/">Sci-fi</a> <a href="../ui-sound-generator/">Interface</a></nav></aside>
+<h2>Sound recipes</h2>
+<nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a>
+<a href="../sci-fi-sound-generator/">Sci-fi</a>
+<a href="../8-bit-sound-generator/">8-bit</a>
+<a href="../ambient-sound-generator/">Ambient</a>
+<a href="../ui-sound-generator/">Interface</a></nav>
+<h2>More help</h2>
+<nav aria-label="More help">
+  <a href="../getting-started/" aria-current="page">Getting started</a>
+  <a href="/guides/glorb/">GLORB guide →</a>
+  <a href="../licensing/">Licence</a>
+  <a href="../presets/">Presets</a>
+  <a href="../technical/">Engine</a>
+  <a href="https://github.com/bassimatte/glorb">Source on GitHub</a>
+</nav>
+<h2>Other instruments</h2>
+<nav aria-label="Other instruments">
+  <a class="button button-primary" href="/guides/maresono/">Maresono · Browser</a>
+  <a href="/guides/emberfield-vst3/">Emberfield VST3</a>
+</nav>
 </main>
-<footer><a href="../">← Back to GLORB</a><a href="https://github.com/bassimatte/glorb">Source on GitHub ↗</a></footer>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>

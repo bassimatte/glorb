@@ -40,7 +40,7 @@ class Guide:
 GUIDES = {
     'game-sound-generator': Guide(
         'Game effects', 'Free game sound effect generator',
-        'Make arcade impacts and mechanical game cues in your browser. Audition a short sequence, then pick the hit that best matches the action.', 1703,
+        'Play a short sequence in GLORB and pick a hit that fits your game. Try Pinball for an impact or Clockwork for a moving gate.', 1703,
         take('Bumper rush', 'pinball', 'groove', (76, 72, 32), 4,
              'Open Pinball and press Generate. Listen for the strongest attack in the breakbeat. Save the WAV and trim around that hit in your editor, keeping its short decay.',
              bpm=120, groove_template='breakbeat'),
@@ -51,7 +51,7 @@ GUIDES = {
         'Generate three takes with the same settings. Trim each to a similar length, match their playback levels and rotate the clips in your game engine.'),
     '8-bit-sound-generator': Guide(
         '8-bit', '8-bit sound generator',
-        'Create chiptune melodies with square waves and stepped pitches. Start with a short arcade phrase, then choose the key for your own tune.', 845,
+        'Start with a short arcade melody. Then try a square wave in A minor and change the key to hear how the tune shifts.', 845,
         take('Pixel sprint', 'retro', 'groove', (80, 68, 26), 3,
              'Generate a Retro pattern with four evenly spaced beats. At 160 BPM, three seconds covers eight beats. Lower the tempo to hear the individual pitch changes.',
              bpm=160, groove_template='four-on-floor'),
@@ -62,17 +62,17 @@ GUIDES = {
         'The name describes the chiptune sound. Standard exports 16-bit PCM, High and Studio use 24-bit PCM, and Float uses 32-bit floating point.'),
     'ambient-sound-generator': Guide(
         'Ambient', 'Ambient sound generator',
-        'Build a quiet rain bed or an underwater soundscape. Use Continuous playback to let events drift freely and Live to explore changes over time.', 803,
+        'Try soft rain or the sound of being underwater. Use Continuous for an uneven rhythm. Press Live to hear changes as you move the controls.', 803,
         take('Rain at dusk', 'nature', 'continuous', (48, 34, 20), 8,
              'Generate the Rain variation of Nature. Raise Brightness to bring out the high patter, then turn it down to push the rain farther into the background.',
              variant='rain'),
         take('Below the pier', 'underwater', 'continuous', (33, 28, 42), 15,
-             'Press Live and raise Energy gradually. When the texture feels right, use Generate for a finite take and listen through the entire file before saving.'),
+             'Press Live and raise Energy gradually. When the texture feels right, press Generate to make a recording and listen through the entire file before saving.'),
         'How can I make a longer ambient loop?',
         'Render up to 120 seconds. Listen across the join in an audio editor. Overlap and crossfade the ends if the change is audible. Live export creates a fresh take and does not record your movements.'),
     'sci-fi-sound-generator': Guide(
         'Sci-fi', 'Sci-fi sound generator',
-        'Design synthetic laser bursts, electrical discharges and machine cues. Use short takes to find an attack, then shape the tone for your scene.', 947,
+        'Make a short laser burst or a steady electrical pulse. Try each sound on its own, then layer them in a video editor.', 947,
         take('Orbital bursts', 'scifi', 'continuous', (88, 83, 64), 4,
              'Press Generate to hear a cluster of Sci-Fi effects. Save a take with a clear sweep and cut just before its attack. Leave space after it for the pitch to settle.'),
         take('Reactor pulse', 'electricity', 'groove', (65, 38, 35), 5,
@@ -82,11 +82,11 @@ GUIDES = {
         'Export each recipe separately. Place the electrical pulse under the scene in your editor and use one bright burst for the launch. Reduce both levels before mixing.'),
     'ui-sound-generator': Guide(
         'Interface', 'UI sound generator',
-        'Create seven interface sounds in one ZIP. Preview hover, click, confirm, error, success, notification and whoosh in sequence before exporting separate WAV files.', 702,
+        'Listen to seven interface sounds in order, from hover and click to a final whoosh. Download them as separate WAV files in one ZIP.', 702,
         take('Seven interface cues', 'ui-pack', 'continuous', (50, 55, 15), None,
              'Open UI Pack in Continuous, press Generate, then choose ZIP. Compare confirm and error at low volume. Pair each cue with visible feedback for people using the app on mute.'),
         take('Tap sequence', 'ui-pack', 'groove', (50, 40, 20), 4,
-             'Switch to Groove to audition interface tones in time. Generate and choose Save for a single WAV sequence. Return to Continuous for separate files.',
+             'Switch to Groove to hear the sounds over a beat. Generate and choose Save for a single WAV sequence. Return to Continuous for separate files.',
              bpm=120, groove_template='four-on-floor'),
         'Why is the duration slider hidden?',
         'The seven individual cues have their own lengths. Continuous mode assembles them into a pack. Use Groove or Arp to set the length of a rendered sequence.'),

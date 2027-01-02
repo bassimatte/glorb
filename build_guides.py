@@ -11,21 +11,21 @@ SITE = 'https://bassimatte.github.io/glorb/'
 REPO = 'https://github.com/bassimatte/glorb'
 STANDARD = 'https://github.com/bassimatte/bassimatte.github.io/blob/main/SOFTWARE-LICENSING.md'
 PAGES = {
-    'getting-started': ('Start', 'Your first sound', 'Make a retro game cue, adjust its character and save a WAV in GLORB. All you need is a modern browser.'),
-    'presets': ('Presets', 'Preset catalogue', 'Search all 28 GLORB sound sources by name or texture. Choose one to open the player with that source selected.'),
-    'technical': ('Engine', 'How GLORB makes sound', 'Follow a sound from the first oscillator to a stereo WAV, or see how Live keeps playing while you change the controls.'),
+    'getting-started': ('Start', 'Your first sound', 'Make a three-second game sound in your browser. Change one setting, listen again and save the version you like.'),
+    'presets': ('Presets', 'Preset catalogue', 'Search the 28 presets by name or sound. Try “rain” or “glass”, then choose a preset to open it in GLORB.'),
+    'technical': ('Engine', 'How GLORB makes sound', 'Choose Bell and listen in Continuous mode. Switch to Groove. You’ll hear the same bell sound with a different rhythm.'),
     'faq': ('FAQ', 'GLORB FAQ', 'Make a short sound, save the take you like and share it with someone else.'),
-    'licensing': ('Licensing', 'Software and audio rights', 'GLORB’s original software uses the MIT License. Here’s where to check the terms for code, exported audio and separately published recordings.'),
+    'licensing': ('Licensing', 'Software and audio rights', 'GLORB’s code uses the MIT License. If you’re sharing a WAV or using a recording from Freesound, check the terms for that audio separately.'),
 }
 
 START = """
-<a class="cta" href="../#m=retro&amp;playback=groove&amp;d=3">Open Retro in Groove →</a>
-<h2>01 · Set up a short cue</h2>
-<p>The link selects <strong>Retro</strong>, <strong>Groove</strong> and three seconds. From a blank player, choose those settings yourself. Start with a low listening volume. Press <strong>Generate</strong> to hear the result. The take repeats until you press <strong>Stop</strong>.</p>
-<h2>02 · Shape the sound</h2>
-<p>Change one control at a time and listen. For a busy arcade pickup, increase <strong>Energy</strong> to pack events closer together. Raise <strong>Brightness</strong> for a sharper edge. Lower <strong>Chaos</strong> for less variation. Generate another take when you’re ready.</p>
-<h2>03 · Keep the take</h2>
-<p>Use <strong>Save</strong> to download the WAV before generating another variation. Import it into an audio editor to trim the cue. The share button copies settings, so send the WAV itself when someone needs to hear exactly what you heard.</p>
+<a class="cta button button-primary" href="../#m=retro&amp;playback=groove&amp;d=3">Open Retro in Groove →</a>
+<h2>Start with Retro</h2>
+<p>Open the link above or choose <strong>Retro</strong>, <strong>Groove</strong> and <strong>3 s</strong> yourself. Turn the volume down and press <strong>Generate</strong>. The sound repeats until you press <strong>Stop</strong>.</p>
+<h2>Change one setting</h2>
+<p>Raise <strong>Energy</strong> and press <strong>Generate</strong> again. Listen for shorter gaps between sounds. Try <strong>Brightness</strong> for a sharper sound or lower <strong>Chaos</strong> for a steadier pattern.</p>
+<h2>Save the sound</h2>
+<p>Press <strong>Save</strong> before generating another take. The share link only copies the settings. Send the WAV if you want someone to hear the exact sound you made.</p>
 <h2>Try a different direction</h2>
 <ul>
 <li><a href="../#m=underwater&amp;playback=continuous&amp;e=20&amp;b=25&amp;d=15">Underwater ambience</a> starts with sparse events and a darker tone. Press Live and slowly increase Energy. Live export creates a fresh take.</li>
@@ -35,22 +35,22 @@ START = """
 """
 TECH = f"""
 <h2>From a preset to a take</h2>
-<p>A preset supplies the sound of each event. The sequencer decides when to play it. Try playing Bell in Continuous, then Groove. The resonances are still there, but now their attacks follow a repeating pattern of accents.</p>
+<p>The preset determines what you hear. The sequencer decides when each sound starts.</p>
 <ol>
 <li><strong>Source.</strong> The voices combine oscillators, noise, envelopes and filtering. A short attack can suggest a struck object. A long decay lets a bell ring out.</li>
 <li><strong>Timing.</strong> Continuous spaces events freely. Arp uses eighth notes at a random or selected tempo. Groove arranges accents using five patterns. Editing scale, root or waveform in Arp selects Synth.</li>
-<li><strong>Render.</strong> A Web Worker builds stereo audio away from the interface thread. The engine uses seeded randomness, stereo placement, limiting and normalization. The public share link omits the take seed.</li>
+<li><strong>Render.</strong> A Web Worker builds the stereo audio in the background. The engine uses seeded randomness, stereo placement, limiting and normalization. A shared link leaves out the random seed, so the next take will sound different.</li>
 <li><strong>Playback.</strong> Web Audio plays the buffer. The visualizer reads frequency information from an AnalyserNode. Switching views does not regenerate the sound.</li>
 </ol>
 <h2>Live and Generate</h2>
-<p><strong>Generate</strong> renders a finite take of up to 120 seconds on the public player. Long takes use more device memory. <strong>Live</strong> streams small blocks from a worker to an AudioWorklet. Changes to the sequence become audible after the queued blocks finish. Exporting during Live renders a separate take.</p>
+<p><strong>Generate</strong> creates a recording of up to 120 seconds. Long takes use more device memory. <strong>Live</strong> streams small blocks from a worker to an AudioWorklet. You hear each change once the audio already queued has played. Exporting during Live renders a separate take.</p>
 <h2>Choosing a WAV format</h2>
 <dl><dt>Standard · 44.1 kHz / 16-bit PCM</dt><dd>A practical starting point for games and small files.</dd>
 <dt>High · 44.1 kHz / 24-bit PCM</dt><dd>The default for general audio editing.</dd>
 <dt>Studio · 48 kHz / 24-bit PCM</dt><dd>Useful for a video timeline running at 48 kHz.</dd>
 <dt>Float · 44.1 kHz / 32-bit float</dt><dd>For workflows that accept floating-point WAVs. Check your destination software first.</dd></dl>
 <h2>Hosting and source</h2>
-<p>The public player loads static assets from GitHub Pages. Your browser performs synthesis and export. You can also serve the docs folder locally. The Python CLI and Flask server are optional tools.</p>
+<p>GLORB loads from GitHub Pages. Your browser generates and exports the sound. You can also serve the docs folder locally. The Python CLI and Flask server are optional tools.</p>
 <p><a href="{REPO}/tree/main/docs/engine">Read the browser engine source ↗</a> · <a href="{REPO}#web-interface">Run locally ↗</a></p>
 """
 RIGHTS = f"""
@@ -154,17 +154,26 @@ def questions():
     return '\n'.join(sections), {'mainEntity': entities}
 
 
-def faq_page(schema, body):
+def guide_page(slug, title, schema, body):
     """Use the portfolio guide layout at the existing GLORB project URL."""
-    template = (DOCS.parent / 'faq-template.html').read_text(encoding='utf-8')
+    template = (DOCS.parent / 'guide-template.html').read_text(encoding='utf-8')
     recipe_keys = ('game-sound-generator', 'sci-fi-sound-generator', '8-bit-sound-generator',
                    'ambient-sound-generator', 'ui-sound-generator')
-    recipes = '\n'.join(f'<a href="../{key}/">{escape(GUIDES[key].label)}</a>'
-                        for key in recipe_keys)
+    def link(key, label):
+        current = ' aria-current="page"' if key == slug else ''
+        return f'<a href="../{key}/"{current}>{escape(label)}</a>'
+
+    recipes = '\n'.join(link(key, GUIDES[key].label) for key in recipe_keys)
+    faq = slug == 'faq'
+    resource = link('getting-started', 'Getting started') if faq else link('faq', 'FAQ')
     return template.format(
-        title=escape(schema['name']), description=escape(schema['description']),
+        slug=slug, title=escape(title), description=escape(schema['description']),
+        page_title=escape(schema['name']),
+        stylesheet='/guides/faq.css' if faq else '../guides.css',
+        category='Browser instrument' if faq else 'GLORB / Browser instrument',
         url=escape(schema['url']), schema=json.dumps(schema, ensure_ascii=False, indent=2),
-        body=body, recipes=recipes, repo=REPO,
+        resource=resource, body=body, recipes=recipes, repo=REPO,
+        extra='' if faq else link('getting-started', 'Getting started') + '\n  ',
     )
 
 
@@ -184,7 +193,7 @@ def recipe_html(recipe):
 <p class="patch">{escape(' · '.join(values))}</p>
 <div class="knobs">{knobs}</div>
 <p>{escape(recipe.tip)}</p>
-<a class="cta" href="../{escape(recipe.fragment())}">Try {escape(recipe.name)} →</a>
+<a class="cta button button-primary" href="../{escape(recipe.fragment())}">Try {escape(recipe.name)} →</a>
 </article>"""
 
 
@@ -193,13 +202,12 @@ def sound_page(slug, guide, peaks):
     bars = ''.join(f'M{i*4+2} {32-h}v{2*h}' for i, h in enumerate(peaks))
     name = escape(guide.primary.name)
     body = f"""<figure class="demo">
-<figcaption><span>GLORB / AUDIO EXAMPLE</span> {name}</figcaption>
+<figcaption><span>Audio example</span> {name}</figcaption>
 <svg viewBox="0 0 512 64" aria-hidden="true" preserveAspectRatio="none">
 <path d="{bars}" stroke="currentColor" stroke-width="2"/></svg>
 <audio controls preload="none" aria-label="Listen to {name}" src="../{path}"></audio>
 </figure>
-<p>Listen to this recorded example, then open a recipe and press Generate.
-Each new take varies. Save your favourite before generating again.</p>
+<p>Play the example, then try a recipe below. Press <strong>Generate</strong> to hear your version. Each take is different, so save the one you like before trying again.</p>
 <div class="recipes">{recipe_html(guide.primary)}{recipe_html(guide.variation)}</div>
 <h2>{escape(guide.question)}</h2>
 <p>{escape(guide.answer)}</p>
@@ -236,39 +244,7 @@ def pages():
                   'about': {'@id': SITE + '#application'}, **extra}
         if slug == 'faq':
             schema['name'] = title
-            yield DOCS / slug / 'index.html', faq_page(schema, body)
-            continue
-        nav = ' '.join(f'<a href="../{key}/"' + (' aria-current="page"' if key == slug else '')
-                       + f'>{page[0]}</a>' for key, page in PAGES.items())
-        recipes = ' '.join(f'<a href="../{key}/"' + (' aria-current="page"' if key == slug else '')
-                           + f'>{guide.label}</a>' for key, guide in GUIDES.items())
-        yield DOCS / slug / 'index.html', f"""<!doctype html>
-<!-- Generated by build_guides.py -->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | GLORB</title>
-<meta name="description" content="{escape(description)}">
-<link rel="canonical" href="{url}">
-<link rel="icon" href="../favicon.svg">
-<link rel="stylesheet" href="../guides.css">
-<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False, indent=2)}</script>
-</head>
-<body>
-<header><a class="brand" href="../"><img src="../favicon.svg" width="36" height="36" alt="">GLORB</a>
-<a href="../">Open player ↗</a></header>
-<nav aria-label="Guides">{nav}</nav>
-<main>
-<h1>{title}</h1>
-<p class="intro">{escape(description)}</p>
-{body}
-<aside><h2>Sound recipes</h2><nav aria-label="Sound recipes">{recipes}</nav></aside>
-</main>
-<footer><a href="../">← Back to GLORB</a><a href="{REPO}">Source on GitHub ↗</a></footer>
-</body>
-</html>
-"""
+        yield DOCS / slug / 'index.html', guide_page(slug, title, schema, body)
 
 
 if __name__ == '__main__':

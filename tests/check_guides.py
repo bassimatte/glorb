@@ -37,8 +37,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright()
         page.set_viewport_size({'width': width, 'height': 820})
         for slug in ('technical', 'licensing', 'getting-started', 'faq', 'presets'):
             assert page.goto(base + slug + '/').ok
-            # The portfolio header marks the FAQ URL on its language link.
-            current = page.locator('.language-switcher [aria-current]' if slug == 'faq' else 'nav [aria-current]')
+            # The portfolio header marks each page URL on its language link.
+            current = page.locator('.language-switcher [aria-current]')
             assert current.count() == 1
             assert current.evaluate('a => a.href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, slug)

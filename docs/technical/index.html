@@ -4,51 +4,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How GLORB makes sound | GLORB</title>
-<meta name="description" content="Follow a sound from the first oscillator to a stereo WAV, or see how Live keeps playing while you change the controls.">
+<title>How GLORB makes sound | GLORB · bassimat</title>
+<meta name="description" content="Choose Bell and listen in Continuous mode. Switch to Groove. You’ll hear the same bell sound with a different rhythm.">
 <link rel="canonical" href="https://bassimatte.github.io/glorb/technical/">
+<meta property="og:url" content="https://bassimatte.github.io/glorb/technical/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How GLORB makes sound | GLORB">
+<meta property="og:description" content="Choose Bell and listen in Continuous mode. Switch to Groove. You’ll hear the same bell sound with a different rhythm.">
 <link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
 <link rel="stylesheet" href="../guides.css">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "name": "How GLORB makes sound | GLORB",
   "url": "https://bassimatte.github.io/glorb/technical/",
-  "description": "Follow a sound from the first oscillator to a stereo WAV, or see how Live keeps playing while you change the controls.",
+  "description": "Choose Bell and listen in Continuous mode. Switch to Groove. You’ll hear the same bell sound with a different rhythm.",
   "about": {
     "@id": "https://bassimatte.github.io/glorb/#application"
   }
 }</script>
+<script src="/public/home-navigation.js?v=site-header" defer></script>
 </head>
 <body>
-<header><a class="brand" href="../"><img src="../favicon.svg" width="36" height="36" alt="">GLORB</a>
-<a href="../">Open player ↗</a></header>
-<nav aria-label="Guides"><a href="../getting-started/">Start</a> <a href="../presets/">Presets</a> <a href="../technical/" aria-current="page">Engine</a> <a href="../faq/">FAQ</a> <a href="../licensing/">Licensing</a></nav>
-<main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="../technical/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+<small>GLORB / Browser instrument</small>
 <h1>How GLORB makes sound</h1>
-<p class="intro">Follow a sound from the first oscillator to a stereo WAV, or see how Live keeps playing while you change the controls.</p>
+<p class="lead">Choose Bell and listen in Continuous mode. Switch to Groove. You’ll hear the same bell sound with a different rhythm.</p>
+<nav aria-label="Resources">
+  <a class="button button-primary" href="../">Play online</a>
+  <a href="/guides/glorb/">Read the guide</a>
+  <a href="../faq/">FAQ</a>
+</nav>
 
 <h2>From a preset to a take</h2>
-<p>A preset supplies the sound of each event. The sequencer decides when to play it. Try playing Bell in Continuous, then Groove. The resonances are still there, but now their attacks follow a repeating pattern of accents.</p>
+<p>The preset determines what you hear. The sequencer decides when each sound starts.</p>
 <ol>
 <li><strong>Source.</strong> The voices combine oscillators, noise, envelopes and filtering. A short attack can suggest a struck object. A long decay lets a bell ring out.</li>
 <li><strong>Timing.</strong> Continuous spaces events freely. Arp uses eighth notes at a random or selected tempo. Groove arranges accents using five patterns. Editing scale, root or waveform in Arp selects Synth.</li>
-<li><strong>Render.</strong> A Web Worker builds stereo audio away from the interface thread. The engine uses seeded randomness, stereo placement, limiting and normalization. The public share link omits the take seed.</li>
+<li><strong>Render.</strong> A Web Worker builds the stereo audio in the background. The engine uses seeded randomness, stereo placement, limiting and normalization. A shared link leaves out the random seed, so the next take will sound different.</li>
 <li><strong>Playback.</strong> Web Audio plays the buffer. The visualizer reads frequency information from an AnalyserNode. Switching views does not regenerate the sound.</li>
 </ol>
 <h2>Live and Generate</h2>
-<p><strong>Generate</strong> renders a finite take of up to 120 seconds on the public player. Long takes use more device memory. <strong>Live</strong> streams small blocks from a worker to an AudioWorklet. Changes to the sequence become audible after the queued blocks finish. Exporting during Live renders a separate take.</p>
+<p><strong>Generate</strong> creates a recording of up to 120 seconds. Long takes use more device memory. <strong>Live</strong> streams small blocks from a worker to an AudioWorklet. You hear each change once the audio already queued has played. Exporting during Live renders a separate take.</p>
 <h2>Choosing a WAV format</h2>
 <dl><dt>Standard · 44.1 kHz / 16-bit PCM</dt><dd>A practical starting point for games and small files.</dd>
 <dt>High · 44.1 kHz / 24-bit PCM</dt><dd>The default for general audio editing.</dd>
 <dt>Studio · 48 kHz / 24-bit PCM</dt><dd>Useful for a video timeline running at 48 kHz.</dd>
 <dt>Float · 44.1 kHz / 32-bit float</dt><dd>For workflows that accept floating-point WAVs. Check your destination software first.</dd></dl>
 <h2>Hosting and source</h2>
-<p>The public player loads static assets from GitHub Pages. Your browser performs synthesis and export. You can also serve the docs folder locally. The Python CLI and Flask server are optional tools.</p>
+<p>GLORB loads from GitHub Pages. Your browser generates and exports the sound. You can also serve the docs folder locally. The Python CLI and Flask server are optional tools.</p>
 <p><a href="https://github.com/bassimatte/glorb/tree/main/docs/engine">Read the browser engine source ↗</a> · <a href="https://github.com/bassimatte/glorb#web-interface">Run locally ↗</a></p>
 
-<aside><h2>Sound recipes</h2><nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a> <a href="../8-bit-sound-generator/">8-bit</a> <a href="../ambient-sound-generator/">Ambient</a> <a href="../sci-fi-sound-generator/">Sci-fi</a> <a href="../ui-sound-generator/">Interface</a></nav></aside>
+<h2>Sound recipes</h2>
+<nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a>
+<a href="../sci-fi-sound-generator/">Sci-fi</a>
+<a href="../8-bit-sound-generator/">8-bit</a>
+<a href="../ambient-sound-generator/">Ambient</a>
+<a href="../ui-sound-generator/">Interface</a></nav>
+<h2>More help</h2>
+<nav aria-label="More help">
+  <a href="../getting-started/">Getting started</a>
+  <a href="/guides/glorb/">GLORB guide →</a>
+  <a href="../licensing/">Licence</a>
+  <a href="../presets/">Presets</a>
+  <a href="../technical/">Engine</a>
+  <a href="https://github.com/bassimatte/glorb">Source on GitHub</a>
+</nav>
+<h2>Other instruments</h2>
+<nav aria-label="Other instruments">
+  <a class="button button-primary" href="/guides/maresono/">Maresono · Browser</a>
+  <a href="/guides/emberfield-vst3/">Emberfield VST3</a>
+</nav>
 </main>
-<footer><a href="../">← Back to GLORB</a><a href="https://github.com/bassimatte/glorb">Source on GitHub ↗</a></footer>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>
