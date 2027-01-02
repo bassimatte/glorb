@@ -48,7 +48,7 @@ def check():
                     if mode == 'blocked':
                         return r.abort()
                     return r.fulfill(body=sdk,headers=cors,content_type='application/javascript')
-                if url.startswith('https://api.github.com/'):
+                if url == root+'version.json' or url.startswith('https://api.github.com/'):
                     return r.fulfill(json={'sha':'abcdef123'},headers=cors)
                 if '.ingest.' in url:
                     if mode == 'production':

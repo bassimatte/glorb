@@ -380,3 +380,9 @@ The public site keeps a private estimate of successful generation and download a
 ## Listening guides and FAQs
 
 - [GLORB · Browser](https://bassimatte.github.io/guides/glorb/)
+
+## Bassimat Monitor
+
+The public player sends generation, playback and download events to Umami and Bassimat Monitor. Bassimat Monitor on Cloudflare groups events with a random ID that changes on reload. It records load time, error category and code location, app version, country, browser, device type and referral category. It receives no audio, files, raw error messages or report text. Do Not Track and Global Privacy Control disable tracking.
+
+The player forwards allowlisted events independently of the Umami queue. The tracker uses an integrity pin and the first seven characters of the deployed revision. When updating the tracker, review the new hash before publication. Sentry continues to handle manual problem reports separately.

@@ -93,7 +93,7 @@ FAQ = {
         ('Why can’t I hear anything?', 'Start with the volume low. Check the tab isn’t muted and the right output is selected. Try *Generate* with a short duration and *Standard* quality.'),
         ('Why can’t I use Live?', 'Live needs a browser that supports AudioWorklet and a secure connection such as HTTPS or localhost. You can still try *Generate*.'),
         ('Why does a long export fail?', 'Try a shorter sound at *Standard* quality. Close other tabs that use a lot of memory, then try the longer export again.'),
-        ('Is my audio uploaded?', 'No. Audio stays on your device. Umami counts usage. Sentry receives error categories, code locations, app version and general playback settings. It may infer your approximate location from the connection.'),
+        ('Is my audio uploaded?', 'No. Audio stays on your device. Umami and Bassimat Monitor count generation, playback and downloads. Bassimat Monitor also records load times and error categories for each page session. Sentry receives error categories, code locations, app version and general playback settings. It may infer your approximate location from the connection.'),
         ('How do I report a problem?', 'Open *Settings → Report a problem*. Your description goes to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.'),
     ],
     'Licensing': [
