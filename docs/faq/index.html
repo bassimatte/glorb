@@ -4,27 +4,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frequently asked questions | GLORB</title>
-<meta name="description" content="Find answers about generating, playing, saving and sharing GLORB sounds, plus browser requirements and troubleshooting.">
+<title>GLORB FAQ · bassimat</title>
+<meta name="description" content="Make a short sound, save the take you like and share it with someone else.">
 <link rel="canonical" href="https://bassimatte.github.io/glorb/faq/">
+<meta property="og:url" content="https://bassimatte.github.io/glorb/faq/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GLORB FAQ">
+<meta property="og:description" content="Make a short sound, save the take you like and share it with someone else.">
 <link rel="icon" href="../favicon.svg">
-<link rel="stylesheet" href="../guides.css">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
+<link rel="stylesheet" href="/guides/faq.css">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "name": "Frequently asked questions | GLORB",
+  "name": "GLORB FAQ",
   "url": "https://bassimatte.github.io/glorb/faq/",
-  "description": "Find answers about generating, playing, saving and sharing GLORB sounds, plus browser requirements and troubleshooting.",
+  "description": "Make a short sound, save the take you like and share it with someone else.",
   "about": {
     "@id": "https://bassimatte.github.io/glorb/#application"
   },
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What is GLORB?",
+      "name": "What does GLORB do?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "GLORB is Matteo Bassi’s free browser synthesizer. It creates procedural sound effects, musical patterns and ambient textures."
+        "text": "It makes sound effects, musical patterns and background sounds in your browser. Try Retro → Groove and press Generate."
       }
     },
     {
@@ -32,7 +39,7 @@
       "name": "Do I need an account or a subscription?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Open the player and press Generate. Donations are voluntary and unlock no extra features."
+        "text": "No. You can use every feature for free. Donations are optional."
       }
     },
     {
@@ -40,7 +47,7 @@
       "name": "Does GLORB use generative AI?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "GLORB synthesizes audio with algorithms, oscillators and noise. It needs no text prompt or remote AI service."
+        "text": "No. It builds sounds from oscillators, noise and rules. You don’t need a prompt or an online AI service."
       }
     },
     {
@@ -48,7 +55,7 @@
       "name": "Can I use a phone?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Try a current mobile browser with JavaScript and Web Audio. Tap Generate to start audio. Shorter takes use less memory."
+        "text": "Yes. Use a recent browser with JavaScript and Web Audio. Tap Generate to start. Try short sounds first to use less memory."
       }
     },
     {
@@ -56,23 +63,23 @@
       "name": "Can I work offline?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The hosted player needs its files to load. For offline use, download the repository first and serve the docs directory on localhost with Python’s HTTP server."
+        "text": "The website needs a connection to load. For offline use, download the source first and serve the docs folder on localhost with Python’s HTTP server."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between a preset and a playback mode?",
+      "name": "What’s the difference between a preset and a mode?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A preset chooses the sound source. A playback mode determines the timing. For example, Glass can scatter freely in Continuous or pulse with Groove."
+        "text": "The preset chooses the sound. The mode sets the timing. Try Glass in Continuous, then switch to Groove to hear it play to a beat."
       }
     },
     {
       "@type": "Question",
-      "name": "How do I make retro game sounds?",
+      "name": "How do I make a retro game sound?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Choose Retro, use a short duration and try Groove. Generate a few variations, saving each one you like."
+        "text": "Choose Retro and Groove. Set the length to three seconds and press Generate. Press Save before trying another version."
       }
     },
     {
@@ -80,31 +87,31 @@
       "name": "How do I make rain?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Choose Nature, select Rain and start Continuous playback. Adjust Energy to change the activity."
+        "text": "Choose Nature → Rain and Continuous. Raise Energy for a busier sound."
       }
     },
     {
       "@type": "Question",
-      "name": "Can I create pitched melodies?",
+      "name": "How do I make a melody?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Choose Arp and Synth. Set the scale, root, waveform and tempo to shape a repeating musical phrase."
+        "text": "Choose Arp and Synth. Set the root note, scale, waveform and tempo."
       }
     },
     {
       "@type": "Question",
-      "name": "Why did Arp switch my preset to Synth?",
+      "name": "Why did Arp switch to Synth?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Changing the scale, root or waveform selects Synth. Change only the tempo to keep the current sound source."
+        "text": "Changing the root, scale or waveform selects Synth. You can change the tempo without switching sound sources."
       }
     },
     {
       "@type": "Question",
-      "name": "What do the three knobs control?",
+      "name": "What do the three knobs do?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Energy adjusts activity, Brightness changes the tone and Chaos controls variation. Their effect depends on the sound source."
+        "text": "Energy changes how busy the sound is. Brightness changes its tone. Chaos adds variation. Try changing one at a time."
       }
     },
     {
@@ -112,7 +119,7 @@
       "name": "How do I get a steady beat?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Choose Groove, select one of five patterns and set the tempo. Try Clockwork for crisp attacks."
+        "text": "Choose Groove, pick one of the five patterns and set the tempo. Try Clockwork for a clear beat."
       }
     },
     {
@@ -120,55 +127,55 @@
       "name": "How long can a sound be?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The public player renders up to 120 seconds per take. Live continues until you stop it or leave the page."
+        "text": "Up to 120 seconds per take in the browser. Live keeps playing until you stop it or leave the page."
       }
     },
     {
       "@type": "Question",
-      "name": "Does Live export record my performance?",
+      "name": "Does Live export record the performance I just heard?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It generates a new take using the current settings, duration and quality."
+        "text": "No. It makes a new take using the current settings, length and quality."
       }
     },
     {
       "@type": "Question",
-      "name": "Can a link reproduce the exact same sound?",
+      "name": "Will a shared link play the same sound?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A shared link restores player settings. The random sequence can change. Save the WAV to keep the exact generated take."
+        "text": "The link restores your settings. The sequence can change. To share the exact take you generated, choose Save and send the WAV."
       }
     },
     {
       "@type": "Question",
-      "name": "How do I export individual UI sounds?",
+      "name": "How do I get separate interface sounds?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Use UI Pack in Continuous mode and select ZIP. The archive contains seven WAV files. Arp and Groove export one sequenced WAV."
+        "text": "Choose UI Pack in Continuous mode and select ZIP. You’ll get seven WAV files. Arp and Groove each export a single WAV."
       }
     },
     {
       "@type": "Question",
-      "name": "Can I use WAV files in a game engine or DAW?",
+      "name": "Can I use WAV files in a game or DAW?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Import the downloaded file as audio. Start with Standard for broad compatibility and check the sample formats supported by your editor or engine."
+        "text": "Yes. Try Standard quality first and import the file as audio. Check which formats your editor or game engine supports."
       }
     },
     {
       "@type": "Question",
-      "name": "Are downloads seamless loops?",
+      "name": "Will the loop repeat smoothly?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Playback repeats the take. The ends may differ, so audition the join and trim or crossfade in your editor."
+        "text": "Play the join between the end and the beginning. If you hear a jump, trim the WAV or crossfade the ends in an audio editor."
       }
     },
     {
       "@type": "Question",
-      "name": "Does the player export MIDI?",
+      "name": "Can I export MIDI?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The browser player exports audio as WAV. It has no MIDI export."
+        "text": "No. GLORB exports sound as WAV files."
       }
     },
     {
@@ -176,23 +183,23 @@
       "name": "Why can’t I hear anything?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Turn down your volume first, tap Generate and check the tab mute setting and output device. Try a short Standard render in a current browser."
+        "text": "Start with the volume low. Check the tab isn’t muted and the right output is selected. Try Generate with a short duration and Standard quality."
       }
     },
     {
       "@type": "Question",
-      "name": "Why is Live unavailable?",
+      "name": "Why can’t I use Live?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Live requires AudioWorklet and a secure context such as HTTPS or localhost. Try Generate if Live is unavailable."
+        "text": "Live needs a browser that supports AudioWorklet and a secure connection such as HTTPS or localhost. You can still try Generate."
       }
     },
     {
       "@type": "Question",
-      "name": "What if a long export fails?",
+      "name": "Why does a long export fail?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Try a shorter duration and Standard quality. Close other memory-intensive tabs before trying again."
+        "text": "Try a shorter sound at Standard quality. Close other tabs that use a lot of memory, then try the longer export again."
       }
     },
     {
@@ -200,7 +207,15 @@
       "name": "Is my audio uploaded?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The public player generates and exports audio locally. Umami measures aggregate usage. Sentry receives error categories, app code locations, version and broad playback settings. Sentry may infer approximate location from the connection. Neither receives your audio. Settings → Report a problem sends your description to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting."
+        "text": "No. Audio stays on your device. Umami counts usage. Sentry receives error categories, code locations, app version and general playback settings. It may infer your approximate location from the connection."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I report a problem?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Open Settings → Report a problem. Your description goes to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting."
       }
     },
     {
@@ -208,15 +223,15 @@
       "name": "Is GLORB open source?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. GLORB’s original software is MIT licensed. The Bassimat licensing standard explicitly preserves this choice."
+        "text": "Yes. The original software uses the MIT License. Include the licence notice if you distribute copies of the code."
       }
     },
     {
       "@type": "Question",
-      "name": "Does the MIT License specify commercial terms for my WAVs?",
+      "name": "Can I use my WAVs commercially?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The MIT License covers the software. It does not set separate terms for generated audio. Check any incorporated material and ask the maintainer if you need confirmation for a particular use."
+        "text": "The MIT License covers the software. It sets no separate terms for generated audio. Check the rights to anything you added and contact the developer if you need confirmation for a particular use."
       }
     },
     {
@@ -224,52 +239,108 @@
       "name": "Can I redistribute recordings from Freesound?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Check the license on each recording’s own page for redistribution and attribution requirements."
+        "text": "Check the licence on each recording’s Freesound page. It tells you whether you can share it and what credit to give."
       }
     }
   ]
 }</script>
+<script src="/public/home-navigation.js?v=site-header" defer></script>
 </head>
 <body>
-<header><a class="brand" href="../"><img src="../favicon.svg" width="36" height="36" alt="">GLORB</a>
-<a href="../">Open player ↗</a></header>
-<nav aria-label="Guides"><a href="../getting-started/">Start</a> <a href="../presets/">Presets</a> <a href="../technical/">Engine</a> <a href="../faq/" aria-current="page">FAQ</a> <a href="../licensing/">Licensing</a></nav>
-<main>
-<h1>Frequently asked questions</h1>
-<p class="intro">Find answers about generating, playing, saving and sharing GLORB sounds, plus browser requirements and troubleshooting.</p>
-<h2>Getting started</h2>
-<details><summary>What is GLORB?</summary><p>GLORB is Matteo Bassi’s free browser synthesizer. It creates procedural sound effects, musical patterns and ambient textures.</p></details>
-<details><summary>Do I need an account or a subscription?</summary><p>No. Open the player and press Generate. Donations are voluntary and unlock no extra features.</p></details>
-<details><summary>Does GLORB use generative AI?</summary><p>GLORB synthesizes audio with algorithms, oscillators and noise. It needs no text prompt or remote AI service.</p></details>
-<details><summary>Can I use a phone?</summary><p>Try a current mobile browser with JavaScript and Web Audio. Tap Generate to start audio. Shorter takes use less memory.</p></details>
-<details><summary>Can I work offline?</summary><p>The hosted player needs its files to load. For offline use, download the repository first and serve the docs directory on localhost with Python’s HTTP server.</p></details>
-<h2>Designing sounds</h2>
-<details><summary>What is the difference between a preset and a playback mode?</summary><p>A preset chooses the sound source. A playback mode determines the timing. For example, Glass can scatter freely in Continuous or pulse with Groove.</p></details>
-<details><summary>How do I make retro game sounds?</summary><p>Choose Retro, use a short duration and try Groove. Generate a few variations, saving each one you like.</p></details>
-<details><summary>How do I make rain?</summary><p>Choose Nature, select Rain and start Continuous playback. Adjust Energy to change the activity.</p></details>
-<details><summary>Can I create pitched melodies?</summary><p>Choose Arp and Synth. Set the scale, root, waveform and tempo to shape a repeating musical phrase.</p></details>
-<details><summary>Why did Arp switch my preset to Synth?</summary><p>Changing the scale, root or waveform selects Synth. Change only the tempo to keep the current sound source.</p></details>
-<details><summary>What do the three knobs control?</summary><p>Energy adjusts activity, Brightness changes the tone and Chaos controls variation. Their effect depends on the sound source.</p></details>
-<details><summary>How do I get a steady beat?</summary><p>Choose Groove, select one of five patterns and set the tempo. Try Clockwork for crisp attacks.</p></details>
-<h2>Saving and sharing</h2>
-<details><summary>How long can a sound be?</summary><p>The public player renders up to 120 seconds per take. Live continues until you stop it or leave the page.</p></details>
-<details><summary>Does Live export record my performance?</summary><p>No. It generates a new take using the current settings, duration and quality.</p></details>
-<details><summary>Can a link reproduce the exact same sound?</summary><p>A shared link restores player settings. The random sequence can change. Save the WAV to keep the exact generated take.</p></details>
-<details><summary>How do I export individual UI sounds?</summary><p>Use UI Pack in Continuous mode and select ZIP. The archive contains seven WAV files. Arp and Groove export one sequenced WAV.</p></details>
-<details><summary>Can I use WAV files in a game engine or DAW?</summary><p>Import the downloaded file as audio. Start with Standard for broad compatibility and check the sample formats supported by your editor or engine.</p></details>
-<details><summary>Are downloads seamless loops?</summary><p>Playback repeats the take. The ends may differ, so audition the join and trim or crossfade in your editor.</p></details>
-<details><summary>Does the player export MIDI?</summary><p>The browser player exports audio as WAV. It has no MIDI export.</p></details>
-<h2>Troubleshooting and privacy</h2>
-<details><summary>Why can’t I hear anything?</summary><p>Turn down your volume first, tap Generate and check the tab mute setting and output device. Try a short Standard render in a current browser.</p></details>
-<details><summary>Why is Live unavailable?</summary><p>Live requires AudioWorklet and a secure context such as HTTPS or localhost. Try Generate if Live is unavailable.</p></details>
-<details><summary>What if a long export fails?</summary><p>Try a shorter duration and Standard quality. Close other memory-intensive tabs before trying again.</p></details>
-<details><summary>Is my audio uploaded?</summary><p>The public player generates and exports audio locally. Umami measures aggregate usage. Sentry receives error categories, app code locations, version and broad playback settings. Sentry may infer approximate location from the connection. Neither receives your audio. Settings → Report a problem sends your description to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.</p></details>
-<h2>Licensing</h2>
-<details><summary>Is GLORB open source?</summary><p>Yes. GLORB’s original software is MIT licensed. The Bassimat licensing standard explicitly preserves this choice.</p></details>
-<details><summary>Does the MIT License specify commercial terms for my WAVs?</summary><p>The MIT License covers the software. It does not set separate terms for generated audio. Check any incorporated material and ask the maintainer if you need confirmation for a particular use.</p></details>
-<details><summary>Can I redistribute recordings from Freesound?</summary><p>Check the license on each recording’s own page for redistribution and attribution requirements.</p></details>
-<aside><h2>Sound recipes</h2><nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a> <a href="../8-bit-sound-generator/">8-bit</a> <a href="../ambient-sound-generator/">Ambient</a> <a href="../sci-fi-sound-generator/">Sci-fi</a> <a href="../ui-sound-generator/">Interface</a></nav></aside>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="../faq/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+<small>Browser instrument</small>
+<h1>GLORB FAQ</h1>
+<p class="lead">Make a short sound, save the take you like and share it with someone else.</p>
+<nav aria-label="Resources">
+  <a class="button button-primary" href="../">Play online</a>
+  <a href="/guides/glorb/">Read the guide</a>
+  <a href="../getting-started/">Getting started</a>
+</nav>
+<section class="faq-group"><h2>Getting started</h2>
+<details><summary>What does GLORB do?</summary><p>It makes sound effects, musical patterns and background sounds in your browser. Try <strong>Retro → Groove</strong> and press <strong>Generate</strong>.</p></details>
+<details><summary>Do I need an account or a subscription?</summary><p>No. You can use every feature for free. Donations are optional.</p></details>
+<details><summary>Does GLORB use generative AI?</summary><p>No. It builds sounds from oscillators, noise and rules. You don’t need a prompt or an online AI service.</p></details>
+<details><summary>Can I use a phone?</summary><p>Yes. Use a recent browser with JavaScript and Web Audio. Tap <strong>Generate</strong> to start. Try short sounds first to use less memory.</p></details>
+<details><summary>Can I work offline?</summary><p>The website needs a connection to load. For offline use, download the source first and serve the <strong>docs</strong> folder on localhost with Python’s HTTP server.</p></details>
+</section>
+<section class="faq-group"><h2>Making sounds</h2>
+<details><summary>What’s the difference between a preset and a mode?</summary><p>The preset chooses the sound. The mode sets the timing. Try <strong>Glass</strong> in <strong>Continuous</strong>, then switch to <strong>Groove</strong> to hear it play to a beat.</p></details>
+<details><summary>How do I make a retro game sound?</summary><p>Choose <strong>Retro</strong> and <strong>Groove</strong>. Set the length to three seconds and press <strong>Generate</strong>. Press <strong>Save</strong> before trying another version.</p></details>
+<details><summary>How do I make rain?</summary><p>Choose <strong>Nature → Rain</strong> and <strong>Continuous</strong>. Raise <strong>Energy</strong> for a busier sound.</p></details>
+<details><summary>How do I make a melody?</summary><p>Choose <strong>Arp</strong> and <strong>Synth</strong>. Set the root note, scale, waveform and tempo.</p></details>
+<details><summary>Why did Arp switch to Synth?</summary><p>Changing the root, scale or waveform selects Synth. You can change the tempo without switching sound sources.</p></details>
+<details><summary>What do the three knobs do?</summary><p><strong>Energy</strong> changes how busy the sound is. <strong>Brightness</strong> changes its tone. <strong>Chaos</strong> adds variation. Try changing one at a time.</p></details>
+<details><summary>How do I get a steady beat?</summary><p>Choose <strong>Groove</strong>, pick one of the five patterns and set the tempo. Try <strong>Clockwork</strong> for a clear beat.</p></details>
+</section>
+<section class="faq-group"><h2>Saving and sharing</h2>
+<details><summary>How long can a sound be?</summary><p>Up to 120 seconds per take in the browser. <strong>Live</strong> keeps playing until you stop it or leave the page.</p></details>
+<details><summary>Does Live export record the performance I just heard?</summary><p>No. It makes a new take using the current settings, length and quality.</p></details>
+<details><summary>Will a shared link play the same sound?</summary><p>The link restores your settings. The sequence can change. To share the exact take you generated, choose <strong>Save</strong> and send the WAV.</p></details>
+<details><summary>How do I get separate interface sounds?</summary><p>Choose <strong>UI Pack</strong> in <strong>Continuous</strong> mode and select <strong>ZIP</strong>. You’ll get seven WAV files. Arp and Groove each export a single WAV.</p></details>
+<details><summary>Can I use WAV files in a game or DAW?</summary><p>Yes. Try <strong>Standard</strong> quality first and import the file as audio. Check which formats your editor or game engine supports.</p></details>
+<details><summary>Will the loop repeat smoothly?</summary><p>Play the join between the end and the beginning. If you hear a jump, trim the WAV or crossfade the ends in an audio editor.</p></details>
+<details><summary>Can I export MIDI?</summary><p>No. GLORB exports sound as WAV files.</p></details>
+</section>
+<section class="faq-group"><h2>Troubleshooting and privacy</h2>
+<details><summary>Why can’t I hear anything?</summary><p>Start with the volume low. Check the tab isn’t muted and the right output is selected. Try <strong>Generate</strong> with a short duration and <strong>Standard</strong> quality.</p></details>
+<details><summary>Why can’t I use Live?</summary><p>Live needs a browser that supports AudioWorklet and a secure connection such as HTTPS or localhost. You can still try <strong>Generate</strong>.</p></details>
+<details><summary>Why does a long export fail?</summary><p>Try a shorter sound at <strong>Standard</strong> quality. Close other tabs that use a lot of memory, then try the longer export again.</p></details>
+<details><summary>Is my audio uploaded?</summary><p>No. Audio stays on your device. Umami counts usage. Sentry receives error categories, code locations, app version and general playback settings. It may infer your approximate location from the connection.</p></details>
+<details><summary>How do I report a problem?</summary><p>Open <strong>Settings → Report a problem</strong>. Your description goes to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.</p></details>
+</section>
+<section class="faq-group"><h2>Licensing</h2>
+<details><summary>Is GLORB open source?</summary><p>Yes. The original software uses the MIT License. Include the licence notice if you distribute copies of the code.</p></details>
+<details><summary>Can I use my WAVs commercially?</summary><p>The MIT License covers the software. It sets no separate terms for generated audio. Check the rights to anything you added and contact the developer if you need confirmation for a particular use.</p></details>
+<details><summary>Can I redistribute recordings from Freesound?</summary><p>Check the licence on each recording’s Freesound page. It tells you whether you can share it and what credit to give.</p></details>
+</section>
+<h2>Sound recipes</h2>
+<nav aria-label="Sound recipes"><a href="../game-sound-generator/">Game effects</a>
+<a href="../sci-fi-sound-generator/">Sci-fi</a>
+<a href="../8-bit-sound-generator/">8-bit</a>
+<a href="../ambient-sound-generator/">Ambient</a>
+<a href="../ui-sound-generator/">Interface</a></nav>
+<h2>More help</h2>
+<nav aria-label="More help">
+  <a href="/guides/glorb/">GLORB guide →</a>
+  <a href="../licensing/">Licence</a>
+  <a href="../presets/">Presets</a>
+  <a href="../technical/">Engine</a>
+  <a href="https://github.com/bassimatte/glorb">Source on GitHub</a>
+</nav>
+<h2>Other instruments</h2>
+<nav aria-label="Other instruments">
+  <a class="button button-primary" href="/guides/maresono/">Maresono · Browser</a>
+  <a href="/guides/emberfield-vst3/">Emberfield VST3</a>
+</nav>
 </main>
-<footer><a href="../">← Back to GLORB</a><a href="https://github.com/bassimatte/glorb">Source on GitHub ↗</a></footer>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>

@@ -14,7 +14,7 @@ PAGES = {
     'getting-started': ('Start', 'Your first sound', 'Make a retro game cue, adjust its character and save a WAV in GLORB. All you need is a modern browser.'),
     'presets': ('Presets', 'Preset catalogue', 'Search all 28 GLORB sound sources by name or texture. Choose one to open the player with that source selected.'),
     'technical': ('Engine', 'How GLORB makes sound', 'Follow a sound from the first oscillator to a stereo WAV, or see how Live keeps playing while you change the controls.'),
-    'faq': ('FAQ', 'Frequently asked questions', 'Find answers about generating, playing, saving and sharing GLORB sounds, plus browser requirements and troubleshooting.'),
+    'faq': ('FAQ', 'GLORB FAQ', 'Make a short sound, save the take you like and share it with someone else.'),
     'licensing': ('Licensing', 'Software and audio rights', 'GLORB’s original software uses the MIT License. Here’s where to check the terms for code, exported audio and separately published recordings.'),
 }
 
@@ -65,40 +65,41 @@ RIGHTS = f"""
 """
 FAQ = {
     'Getting started': [
-        ('What is GLORB?', 'GLORB is Matteo Bassi’s free browser synthesizer. It creates procedural sound effects, musical patterns and ambient textures.'),
-        ('Do I need an account or a subscription?', 'No. Open the player and press Generate. Donations are voluntary and unlock no extra features.'),
-        ('Does GLORB use generative AI?', 'GLORB synthesizes audio with algorithms, oscillators and noise. It needs no text prompt or remote AI service.'),
-        ('Can I use a phone?', 'Try a current mobile browser with JavaScript and Web Audio. Tap Generate to start audio. Shorter takes use less memory.'),
-        ('Can I work offline?', 'The hosted player needs its files to load. For offline use, download the repository first and serve the docs directory on localhost with Python’s HTTP server.'),
+        ('What does GLORB do?', 'It makes sound effects, musical patterns and background sounds in your browser. Try *Retro → Groove* and press *Generate*.'),
+        ('Do I need an account or a subscription?', 'No. You can use every feature for free. Donations are optional.'),
+        ('Does GLORB use generative AI?', 'No. It builds sounds from oscillators, noise and rules. You don’t need a prompt or an online AI service.'),
+        ('Can I use a phone?', 'Yes. Use a recent browser with JavaScript and Web Audio. Tap *Generate* to start. Try short sounds first to use less memory.'),
+        ('Can I work offline?', 'The website needs a connection to load. For offline use, download the source first and serve the *docs* folder on localhost with Python’s HTTP server.'),
     ],
-    'Designing sounds': [
-        ('What is the difference between a preset and a playback mode?', 'A preset chooses the sound source. A playback mode determines the timing. For example, Glass can scatter freely in Continuous or pulse with Groove.'),
-        ('How do I make retro game sounds?', 'Choose Retro, use a short duration and try Groove. Generate a few variations, saving each one you like.'),
-        ('How do I make rain?', 'Choose Nature, select Rain and start Continuous playback. Adjust Energy to change the activity.'),
-        ('Can I create pitched melodies?', 'Choose Arp and Synth. Set the scale, root, waveform and tempo to shape a repeating musical phrase.'),
-        ('Why did Arp switch my preset to Synth?', 'Changing the scale, root or waveform selects Synth. Change only the tempo to keep the current sound source.'),
-        ('What do the three knobs control?', 'Energy adjusts activity, Brightness changes the tone and Chaos controls variation. Their effect depends on the sound source.'),
-        ('How do I get a steady beat?', 'Choose Groove, select one of five patterns and set the tempo. Try Clockwork for crisp attacks.'),
+    'Making sounds': [
+        ('What’s the difference between a preset and a mode?', 'The preset chooses the sound. The mode sets the timing. Try *Glass* in *Continuous*, then switch to *Groove* to hear it play to a beat.'),
+        ('How do I make a retro game sound?', 'Choose *Retro* and *Groove*. Set the length to three seconds and press *Generate*. Press *Save* before trying another version.'),
+        ('How do I make rain?', 'Choose *Nature → Rain* and *Continuous*. Raise *Energy* for a busier sound.'),
+        ('How do I make a melody?', 'Choose *Arp* and *Synth*. Set the root note, scale, waveform and tempo.'),
+        ('Why did Arp switch to Synth?', 'Changing the root, scale or waveform selects Synth. You can change the tempo without switching sound sources.'),
+        ('What do the three knobs do?', '*Energy* changes how busy the sound is. *Brightness* changes its tone. *Chaos* adds variation. Try changing one at a time.'),
+        ('How do I get a steady beat?', 'Choose *Groove*, pick one of the five patterns and set the tempo. Try *Clockwork* for a clear beat.'),
     ],
     'Saving and sharing': [
-        ('How long can a sound be?', 'The public player renders up to 120 seconds per take. Live continues until you stop it or leave the page.'),
-        ('Does Live export record my performance?', 'No. It generates a new take using the current settings, duration and quality.'),
-        ('Can a link reproduce the exact same sound?', 'A shared link restores player settings. The random sequence can change. Save the WAV to keep the exact generated take.'),
-        ('How do I export individual UI sounds?', 'Use UI Pack in Continuous mode and select ZIP. The archive contains seven WAV files. Arp and Groove export one sequenced WAV.'),
-        ('Can I use WAV files in a game engine or DAW?', 'Import the downloaded file as audio. Start with Standard for broad compatibility and check the sample formats supported by your editor or engine.'),
-        ('Are downloads seamless loops?', 'Playback repeats the take. The ends may differ, so audition the join and trim or crossfade in your editor.'),
-        ('Does the player export MIDI?', 'The browser player exports audio as WAV. It has no MIDI export.'),
+        ('How long can a sound be?', 'Up to 120 seconds per take in the browser. *Live* keeps playing until you stop it or leave the page.'),
+        ('Does Live export record the performance I just heard?', 'No. It makes a new take using the current settings, length and quality.'),
+        ('Will a shared link play the same sound?', 'The link restores your settings. The sequence can change. To share the exact take you generated, choose *Save* and send the WAV.'),
+        ('How do I get separate interface sounds?', 'Choose *UI Pack* in *Continuous* mode and select *ZIP*. You’ll get seven WAV files. Arp and Groove each export a single WAV.'),
+        ('Can I use WAV files in a game or DAW?', 'Yes. Try *Standard* quality first and import the file as audio. Check which formats your editor or game engine supports.'),
+        ('Will the loop repeat smoothly?', 'Play the join between the end and the beginning. If you hear a jump, trim the WAV or crossfade the ends in an audio editor.'),
+        ('Can I export MIDI?', 'No. GLORB exports sound as WAV files.'),
     ],
     'Troubleshooting and privacy': [
-        ('Why can’t I hear anything?', 'Turn down your volume first, tap Generate and check the tab mute setting and output device. Try a short Standard render in a current browser.'),
-        ('Why is Live unavailable?', 'Live requires AudioWorklet and a secure context such as HTTPS or localhost. Try Generate if Live is unavailable.'),
-        ('What if a long export fails?', 'Try a shorter duration and Standard quality. Close other memory-intensive tabs before trying again.'),
-        ('Is my audio uploaded?', 'The public player generates and exports audio locally. Umami measures aggregate usage. Sentry receives error categories, app code locations, version and broad playback settings. Sentry may infer approximate location from the connection. Neither receives your audio. Settings → Report a problem sends your description to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.'),
+        ('Why can’t I hear anything?', 'Start with the volume low. Check the tab isn’t muted and the right output is selected. Try *Generate* with a short duration and *Standard* quality.'),
+        ('Why can’t I use Live?', 'Live needs a browser that supports AudioWorklet and a secure connection such as HTTPS or localhost. You can still try *Generate*.'),
+        ('Why does a long export fail?', 'Try a shorter sound at *Standard* quality. Close other tabs that use a lot of memory, then try the longer export again.'),
+        ('Is my audio uploaded?', 'No. Audio stays on your device. Umami counts usage. Sentry receives error categories, code locations, app version and general playback settings. It may infer your approximate location from the connection.'),
+        ('How do I report a problem?', 'Open *Settings → Report a problem*. Your description goes to Sentry. Leave out personal details. Do Not Track and Global Privacy Control disable reporting.'),
     ],
     'Licensing': [
-        ('Is GLORB open source?', 'Yes. GLORB’s original software is MIT licensed. The Bassimat licensing standard explicitly preserves this choice.'),
-        ('Does the MIT License specify commercial terms for my WAVs?', 'The MIT License covers the software. It does not set separate terms for generated audio. Check any incorporated material and ask the maintainer if you need confirmation for a particular use.'),
-        ('Can I redistribute recordings from Freesound?', 'Check the license on each recording’s own page for redistribution and attribution requirements.'),
+        ('Is GLORB open source?', 'Yes. The original software uses the MIT License. Include the licence notice if you distribute copies of the code.'),
+        ('Can I use my WAVs commercially?', 'The MIT License covers the software. It sets no separate terms for generated audio. Check the rights to anything you added and contact the developer if you need confirmation for a particular use.'),
+        ('Can I redistribute recordings from Freesound?', 'Check the licence on each recording’s Freesound page. It tells you whether you can share it and what credit to give.'),
     ],
 }
 
@@ -142,12 +143,29 @@ def catalogue():
 def questions():
     sections, entities = [], []
     for group, pairs in FAQ.items():
-        sections.append(f'<h2>{group}</h2>')
+        sections.append(f'<section class="faq-group"><h2>{escape(group)}</h2>')
         for q, a in pairs:
-            sections.append(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>')
+            assert q.endswith('?') and a and a.count('*') % 2 == 0, q
+            answer = re.sub(r'\*([^*]+)\*', r'<strong>\1</strong>', escape(a))
+            sections.append(f'<details><summary>{escape(q)}</summary><p>{answer}</p></details>')
             entities.append({'@type': 'Question', 'name': q,
-                             'acceptedAnswer': {'@type': 'Answer', 'text': a}})
+                             'acceptedAnswer': {'@type': 'Answer', 'text': a.replace('*', '')}})
+        sections.append('</section>')
     return '\n'.join(sections), {'mainEntity': entities}
+
+
+def faq_page(schema, body):
+    """Use the portfolio guide layout at the existing GLORB project URL."""
+    template = (DOCS.parent / 'faq-template.html').read_text(encoding='utf-8')
+    recipe_keys = ('game-sound-generator', 'sci-fi-sound-generator', '8-bit-sound-generator',
+                   'ambient-sound-generator', 'ui-sound-generator')
+    recipes = '\n'.join(f'<a href="../{key}/">{escape(GUIDES[key].label)}</a>'
+                        for key in recipe_keys)
+    return template.format(
+        title=escape(schema['name']), description=escape(schema['description']),
+        url=escape(schema['url']), schema=json.dumps(schema, ensure_ascii=False, indent=2),
+        body=body, recipes=recipes, repo=REPO,
+    )
 
 
 def recipe_html(recipe):
@@ -216,6 +234,10 @@ def pages():
                             'presets': 'CollectionPage'}.get(slug, 'WebPage'),
                   'name': title + ' | GLORB', 'url': url, 'description': description,
                   'about': {'@id': SITE + '#application'}, **extra}
+        if slug == 'faq':
+            schema['name'] = title
+            yield DOCS / slug / 'index.html', faq_page(schema, body)
+            continue
         nav = ' '.join(f'<a href="../{key}/"' + (' aria-current="page"' if key == slug else '')
                        + f'>{page[0]}</a>' for key, page in PAGES.items())
         recipes = ' '.join(f'<a href="../{key}/"' + (' aria-current="page"' if key == slug else '')

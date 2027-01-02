@@ -37,11 +37,14 @@ with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright()
         page.set_viewport_size({'width': width, 'height': 820})
         for slug in ('technical', 'licensing', 'getting-started', 'faq', 'presets'):
             assert page.goto(base + slug + '/').ok
-            assert page.locator('nav [aria-current]').count() == 1
+            # The portfolio header marks the FAQ URL on its language link.
+            current = page.locator('.language-switcher [aria-current]' if slug == 'faq' else 'nav [aria-current]')
+            assert current.count() == 1
+            assert current.evaluate('a => a.href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, slug)
             if slug == 'faq':
-                page.locator('summary').first.click()
-                assert page.locator('details[open] p').is_visible()
+                page.locator('main summary').first.click()
+                assert page.locator('main details[open] p').is_visible()
         page.fill('#query', 'SONAR')
         assert page.locator('.cards li:visible strong').all_text_contents() == ['Underwater']
         page.fill('#query', 'no-match')
@@ -57,6 +60,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright()
         page.goto(base + 'presets/')
     page.goto(base + 'getting-started/')
     page.click('.cta')
+    # Wait for the player to restore the preset from the link before checking it.
+    page.wait_for_load_state('load')
     assert page.locator('.mode-pill.active').get_attribute('data-mode') == 'retro'
     assert page.locator('[data-playback].active').get_attribute('data-playback') == 'groove'
     assert page.input_value('#slider-dur') == '3'
